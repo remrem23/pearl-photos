@@ -1,0 +1,396 @@
+<UserControl x:Class="PearlPhotos.Desktop.Views.BackupsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:desktop="clr-namespace:PearlPhotos.Desktop"
+             xmlns:loc="clr-namespace:PearlPhotos.Core.Localization;assembly=PearlPhotos.Core"
+             Background="Transparent"
+             UseLayoutRounding="True"
+             SnapsToDevicePixels="True">
+    <!-- Settings → Backups (T114; the owner's mock, D36, D37, D44): the hero (in how many copies, what is wrong, four
+         numbers once) or, with no place, the empty state; the places with their states and actions; Add a place…; the
+         copies of deleted originals and the previous versions (removed only after asking); the catalog copies; how it
+         works. Every number and state comes from the engine; this view only shows it. -->
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+
+        <Style x:Key="BackupsCardStyle" TargetType="{x:Type Border}">
+            <Setter Property="Background" Value="{DynamicResource PearlCardBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource PearlCardBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="Padding" Value="18" />
+        </Style>
+
+        <!-- A hero number: the number, then what it counts. -->
+        <Style x:Key="BackupsNumberStyle" TargetType="{x:Type StackPanel}">
+            <Setter Property="Width" Value="168" />
+            <Setter Property="Margin" Value="0,14,14,0" />
+        </Style>
+        <Style x:Key="BackupsNumberValueStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource PearlSectionTitleStyle}">
+            <Setter Property="Foreground" Value="{DynamicResource HighTextBrush}" />
+            <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <Style x:Key="BackupsNumberLabelStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource PearlCaptionTextStyle}">
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,2,0,0" />
+        </Style>
+
+        <!-- A place's state: the colours follow its tone. -->
+        <Style x:Key="BackupsChipStyle" TargetType="{x:Type Border}">
+            <Setter Property="CornerRadius" Value="11" />
+            <Setter Property="Padding" Value="10,2" />
+            <Setter Property="Margin" Value="10,0,0,0" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Background" Value="{DynamicResource PearlNeutralChipBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource PearlNeutralChipBrush}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsToneOk}" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource PearlSuccessChipBrush}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource PearlSuccessBorderBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsToneRunning}" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource PearlStatChipBrush}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource PearlStatChipBorderBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsToneWarning}" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource PearlWarningChipBrush}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource PearlWarningChipBorderBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsToneProblem}" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource PearlDangerChipBrush}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource PearlDangerChipBorderBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="BackupsChipTextStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource PearlCaptionStrongTextStyle}">
+            <Setter Property="Foreground" Value="{DynamicResource PearlNeutralTextBrush}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsToneOk}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource PearlSuccessTextBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsToneRunning}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsToneWarning}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource PearlWarningTextBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsToneProblem}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource PearlDangerTextBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- "How it works": one card. -->
+        <Style x:Key="BackupsHowStyle" TargetType="{x:Type Border}">
+            <Setter Property="Background" Value="{DynamicResource PearlHeaderTileBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource PearlCardBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="14,12" />
+        </Style>
+    </UserControl.Resources>
+
+    <StackPanel x:Name="BackupsScreen">
+        <!-- The catalog's restore says its result here (it used to be Settings' notice), and so do other settings' notices. -->
+        <Border x:Name="BackupsSettingsNoticeBar" Style="{StaticResource PearlSettingsNoticeStyle}" Visibility="{Binding HasSettingsNotice, Converter={StaticResource BoolToVisibility}}">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Width="24" Height="24" Margin="10,-3,-6,-3" VerticalAlignment="Top" Command="{Binding DismissSettingsNoticeCommand}"
+                        Style="{StaticResource PearlTopbarIconButtonStyle}" ToolTip="{x:Static loc:Strings.Common_Close}" AutomationProperties.Name="{x:Static loc:Strings.Common_Close}">
+                    <desktop:PearlIcon Kind="Close" Size="16" />
+                </Button>
+                <TextBlock Style="{StaticResource PearlCaptionTextStyle}" Text="{Binding SettingsNotice}" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" VerticalAlignment="Center" />
+            </DockPanel>
+        </Border>
+
+        <!-- What the last action did, or why it could not. -->
+        <Border x:Name="BackupNoticeBar" Style="{StaticResource PearlSettingsNoticeStyle}" Visibility="{Binding HasBackupNotice, Converter={StaticResource BoolToVisibility}}">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Width="24" Height="24" Margin="10,-3,-6,-3" VerticalAlignment="Top" Command="{Binding DismissBackupNoticeCommand}"
+                        Style="{StaticResource PearlTopbarIconButtonStyle}" ToolTip="{x:Static loc:Strings.Common_Close}" AutomationProperties.Name="{x:Static loc:Strings.Common_Close}">
+                    <desktop:PearlIcon Kind="Close" Size="16" />
+                </Button>
+                <TextBlock Style="{StaticResource PearlCaptionTextStyle}" Text="{Binding BackupNotice}" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" VerticalAlignment="Center" />
+            </DockPanel>
+        </Border>
+
+        <!-- No place yet: why it matters, and the way in. -->
+        <Border x:Name="BackupsEmpty" Style="{StaticResource BackupsCardStyle}" Padding="28,30" Visibility="{Binding IsBackupsEmpty, Converter={StaticResource BoolToVisibility}}">
+            <DockPanel>
+                <Border DockPanel.Dock="Left" Width="56" Height="56" CornerRadius="16" Background="{DynamicResource PearlWarningChipBrush}" VerticalAlignment="Top" Margin="0,0,20,0">
+                    <desktop:PearlIcon Kind="Backup" Size="24" Foreground="{DynamicResource PearlWarningTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource PearlSectionTitleStyle}" Text="{x:Static loc:Strings.BackupsScreen_EmptyTitle}" Foreground="{DynamicResource HighTextBrush}" TextWrapping="Wrap" />
+                    <TextBlock Style="{StaticResource PearlBodyTextStyle}" Text="{x:Static loc:Strings.BackupsScreen_EmptyText}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                    <WrapPanel Margin="0,4,0,0">
+                        <StackPanel Style="{StaticResource BackupsNumberStyle}">
+                            <TextBlock Style="{StaticResource BackupsNumberValueStyle}" Text="{Binding BackupsLibrarySizeText}" />
+                            <TextBlock Style="{StaticResource BackupsNumberLabelStyle}" Text="{x:Static loc:Strings.BackupsScreen_NumberLibrary}" />
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource BackupsNumberStyle}">
+                            <TextBlock Style="{StaticResource BackupsNumberValueStyle}" Text="0" />
+                            <TextBlock Style="{StaticResource BackupsNumberLabelStyle}" Text="{x:Static loc:Strings.BackupsScreen_NumberCopiesElsewhere}" />
+                        </StackPanel>
+                    </WrapPanel>
+                    <Button x:Name="BackupsEmptyAddButton" Content="{x:Static loc:Strings.BackupsScreen_AddButton}" Command="{Binding AddBackupPlaceCommand}"
+                            Style="{StaticResource PearlBarPrimaryButtonStyle}" HorizontalAlignment="Left" MinWidth="170" Margin="0,18,0,0" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- The hero: in how many copies, one line of what is wrong, four numbers once. -->
+        <Border x:Name="BackupsHero" Style="{StaticResource BackupsCardStyle}" Padding="22,20" Visibility="{Binding HasBackupPlacesShown, Converter={StaticResource BoolToVisibility}}">
+            <DockPanel>
+                <Border DockPanel.Dock="Right" Width="56" Height="56" CornerRadius="16" VerticalAlignment="Top" Margin="16,0,0,0">
+                    <Border.Style>
+                        <Style TargetType="{x:Type Border}">
+                            <Setter Property="Background" Value="{DynamicResource PearlWarningChipBrush}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsBackupsHeroOk}" Value="True">
+                                    <Setter Property="Background" Value="{DynamicResource PearlSuccessChipBrush}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <desktop:PearlIcon Size="24" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <desktop:PearlIcon.Style>
+                            <Style TargetType="{x:Type desktop:PearlIcon}">
+                                <Setter Property="Kind" Value="Warning" />
+                                <Setter Property="Foreground" Value="{DynamicResource PearlWarningTextBrush}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsBackupsHeroOk}" Value="True">
+                                        <Setter Property="Kind" Value="CheckCircle" />
+                                        <Setter Property="Foreground" Value="{DynamicResource PearlSuccessTextBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </desktop:PearlIcon.Style>
+                    </desktop:PearlIcon>
+                </Border>
+                <StackPanel>
+                    <TextBlock x:Name="BackupsHeroTitle" Style="{StaticResource PearlSectionTitleStyle}" Text="{Binding BackupsHeroTitle}" Foreground="{DynamicResource HighTextBrush}" TextWrapping="Wrap" />
+                    <TextBlock x:Name="BackupsHeroLine" Style="{StaticResource PearlBodyTextStyle}" Text="{Binding BackupsHeroLine}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                    <WrapPanel x:Name="BackupsNumbers">
+                        <StackPanel Style="{StaticResource BackupsNumberStyle}">
+                            <TextBlock Style="{StaticResource BackupsNumberValueStyle}" Text="{Binding BackupsLibrarySizeText}" />
+                            <TextBlock Style="{StaticResource BackupsNumberLabelStyle}" Text="{x:Static loc:Strings.BackupsScreen_NumberLibrary}" />
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource BackupsNumberStyle}">
+                            <TextBlock Style="{StaticResource BackupsNumberValueStyle}" Text="{Binding BackupsPlacesInOrderText}" />
+                            <TextBlock Style="{StaticResource BackupsNumberLabelStyle}" Text="{x:Static loc:Strings.BackupsScreen_NumberInOrder}" />
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource BackupsNumberStyle}">
+                            <TextBlock Style="{StaticResource BackupsNumberValueStyle}" Text="{Binding BackupsLastMatchText}" ToolTip="{Binding BackupsLastMatchText}" />
+                            <TextBlock Style="{StaticResource BackupsNumberLabelStyle}" Text="{x:Static loc:Strings.BackupsScreen_NumberLastMatch}" />
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource BackupsNumberStyle}">
+                            <TextBlock Style="{StaticResource BackupsNumberValueStyle}" Text="{Binding BackupsWaitingText}" />
+                            <TextBlock Style="{StaticResource BackupsNumberLabelStyle}" Text="{x:Static loc:Strings.BackupsScreen_NumberWaiting}" />
+                        </StackPanel>
+                    </WrapPanel>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- The places. -->
+        <DockPanel Margin="2,22,0,10" Visibility="{Binding HasBackupPlacesShown, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock DockPanel.Dock="Left" Style="{StaticResource PearlSettingsGroupTitleStyle}" Text="{x:Static loc:Strings.BackupsScreen_PlacesTitle}" Margin="0" VerticalAlignment="Bottom" />
+            <TextBlock Style="{StaticResource PearlCaptionTextStyle}" Text="{x:Static loc:Strings.BackupsScreen_PlacesCaption}" Foreground="{DynamicResource MutedBrush}"
+                       TextWrapping="Wrap" TextAlignment="Right" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="16,0,0,0" />
+        </DockPanel>
+        <ItemsControl x:Name="BackupPlaceList" ItemsSource="{Binding BackupPlaces}" Focusable="False">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type desktop:BackupPlaceViewModel}">
+                    <Border x:Name="BackupPlaceCard" Style="{StaticResource BackupsCardStyle}" Padding="16" Margin="0,0,0,10">
+                        <DockPanel>
+                            <Border DockPanel.Dock="Left" Width="44" Height="44" CornerRadius="12" Background="{DynamicResource PearlStatChipBrush}" VerticalAlignment="Top" Margin="0,0,14,0">
+                                <desktop:PearlIcon Kind="Drive" Size="20" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <StackPanel>
+                                <WrapPanel>
+                                    <TextBlock Style="{StaticResource PearlUiStrongTextStyle}" Text="{Binding Name}" Foreground="{DynamicResource HighTextBrush}" VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis" MaxWidth="340" ToolTip="{Binding Name}" />
+                                    <Border Style="{StaticResource BackupsChipStyle}">
+                                        <TextBlock Style="{StaticResource BackupsChipTextStyle}" Text="{Binding StateText}" />
+                                    </Border>
+                                </WrapPanel>
+                                <TextBlock Style="{StaticResource PearlCaptionTextStyle}" Text="{Binding ShortPath}" ToolTip="{Binding Path}" Foreground="{DynamicResource MutedBrush}"
+                                           TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
+                                <ProgressBar Style="{StaticResource PearlHealthProgressStyle}" Value="{Binding Fraction, Mode=OneWay}" Maximum="1" Height="6" Margin="0,10,0,4"
+                                             Visibility="{Binding ShowsBar, Converter={StaticResource BoolToVisibility}}" />
+                                <TextBlock x:Name="BackupPlaceDetail" Style="{StaticResource PearlCaptionTextStyle}" Text="{Binding DetailText}" Foreground="{DynamicResource TextBrush}"
+                                           TextWrapping="Wrap" Margin="0,4,0,0" />
+                                <!-- T185: on the photos' own drive, a failing drive takes both. -->
+                                <DockPanel x:Name="BackupPlaceSameDrive" Margin="0,8,0,0" Visibility="{Binding SharesDriveWithPhotos, Converter={StaticResource BoolToVisibility}}">
+                                    <desktop:PearlIcon DockPanel.Dock="Left" Kind="Warning" Size="16" Foreground="{DynamicResource PearlWarningTextBrush}" VerticalAlignment="Top" Margin="0,1,6,0" />
+                                    <TextBlock Style="{StaticResource PearlCaptionTextStyle}" Text="{x:Static loc:Strings.BackupsScreen_SameDriveCard}" Foreground="{DynamicResource PearlWarningTextBrush}"
+                                               TextWrapping="Wrap" />
+                                </DockPanel>
+                                <WrapPanel x:Name="BackupPlaceActions" Margin="0,12,0,0">
+                                    <Button x:Name="BackupPlaceShowButton" Content="{x:Static loc:Strings.Common_ShowInExplorer}" Command="{Binding ShowInExplorerCommand}" Margin="0,0,6,0"
+                                            Style="{StaticResource PearlToolbarButtonStyle}" Visibility="{Binding IsThere, Converter={StaticResource BoolToVisibility}}" />
+                                    <Button x:Name="BackupPlacePauseButton" Content="{x:Static loc:Strings.BackupsScreen_Pause}" Command="{Binding PauseCommand}" Margin="0,0,6,0"
+                                            Style="{StaticResource PearlToolbarButtonStyle}" Visibility="{Binding CanPause, Converter={StaticResource BoolToVisibility}}" />
+                                    <Button x:Name="BackupPlaceResumeButton" Content="{x:Static loc:Strings.BackupsScreen_Resume}" Command="{Binding ResumeCommand}" Margin="0,0,6,0"
+                                            Style="{StaticResource PearlToolbarButtonStyle}" Visibility="{Binding CanResume, Converter={StaticResource BoolToVisibility}}" />
+                                    <Button x:Name="BackupPlaceMoreButton" Style="{StaticResource PearlToolbarButtonStyle}" Click="PlaceMore_Click"
+                                            ToolTip="{x:Static loc:Strings.BackupsScreen_More}" AutomationProperties.Name="{x:Static loc:Strings.BackupsScreen_More}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{x:Static loc:Strings.BackupsScreen_More}" VerticalAlignment="Center" />
+                                            <desktop:PearlIcon Kind="CaretDown" Size="16" Margin="4,0,0,0" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <Button.ContextMenu>
+                                            <ContextMenu Style="{StaticResource PearlContextMenuStyle}">
+                                                <MenuItem Style="{StaticResource PearlMenuItemStyle}" Header="{x:Static loc:Strings.BackupsScreen_TurnOff}" Command="{Binding TurnOffCommand}"
+                                                          Visibility="{Binding IsEnabled, Converter={StaticResource BoolToVisibility}}" />
+                                                <MenuItem Style="{StaticResource PearlMenuItemStyle}" Header="{x:Static loc:Strings.BackupsScreen_TurnOn}" Command="{Binding TurnOnCommand}"
+                                                          Visibility="{Binding IsToneOff, Converter={StaticResource BoolToVisibility}}" />
+                                                <MenuItem Style="{StaticResource PearlMenuItemStyle}" Header="{x:Static loc:Strings.BackupsScreen_ForgetMenu}" Command="{Binding ForgetCommand}" />
+                                            </ContextMenu>
+                                        </Button.ContextMenu>
+                                    </Button>
+                                </WrapPanel>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- Add a place (dashed). -->
+        <Grid x:Name="BackupsAddCard" Visibility="{Binding HasBackupPlacesShown, Converter={StaticResource BoolToVisibility}}">
+            <Rectangle RadiusX="14" RadiusY="14" Stroke="{DynamicResource SoftBorderBrush}" StrokeThickness="1.5" StrokeDashArray="5 4" Fill="{DynamicResource PearlHeaderTileBrush}" />
+            <DockPanel Margin="18,14">
+                <Button x:Name="BackupsAddButton" DockPanel.Dock="Right" Content="{x:Static loc:Strings.BackupsScreen_AddButton}" Command="{Binding AddBackupPlaceCommand}"
+                        Style="{StaticResource PearlToolbarPrimaryButtonStyle}" VerticalAlignment="Center" Margin="16,0,0,0" />
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Style="{StaticResource PearlUiStrongTextStyle}" Text="{x:Static loc:Strings.BackupsScreen_AddCardTitle}" Foreground="{DynamicResource HighTextBrush}" />
+                    <TextBlock Style="{StaticResource PearlCaptionTextStyle}" Text="{x:Static loc:Strings.BackupsScreen_AddCardText}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                </StackPanel>
+            </DockPanel>
+        </Grid>
+
+        <!-- Deleted in the original / previous versions. -->
+        <Grid Margin="0,14,0,0" Visibility="{Binding HasBackupPlacesShown, Converter={StaticResource BoolToVisibility}}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Border x:Name="BackupsDeletedCard" Style="{StaticResource BackupsCardStyle}">
+                <DockPanel LastChildFill="False">
+                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource PearlUiStrongTextStyle}" Text="{x:Static loc:Strings.BackupsScreen_DeletedTitle}" Foreground="{DynamicResource HighTextBrush}" TextWrapping="Wrap" />
+                    <TextBlock DockPanel.Dock="Top" x:Name="BackupsDeletedAmount" Style="{StaticResource PearlUiStrongTextStyle}" Text="{Binding BackupDeletedText}" Foreground="{DynamicResource TextBrush}" Margin="0,6,0,0" />
+                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource PearlCaptionTextStyle}" Text="{x:Static loc:Strings.BackupsScreen_DeletedText}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,12" />
+                    <WrapPanel DockPanel.Dock="Bottom">
+                        <Button x:Name="BackupsDeletedListButton" Content="{x:Static loc:Strings.BackupsScreen_SeeList}" Command="{Binding ShowBackupDeletedCommand}" Style="{StaticResource PearlToolbarButtonStyle}" Margin="0,0,8,0" />
+                        <Button x:Name="BackupsDeletedRemoveButton" Content="{x:Static loc:Strings.BackupsScreen_RemoveFromCopies}" Command="{Binding RemoveBackupDeletedCommand}" Style="{StaticResource PearlLinkButtonStyle}" VerticalAlignment="Center" />
+                    </WrapPanel>
+                </DockPanel>
+            </Border>
+            <Border x:Name="BackupsPreviousCard" Grid.Column="2" Style="{StaticResource BackupsCardStyle}">
+                <DockPanel LastChildFill="False">
+                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource PearlUiStrongTextStyle}" Text="{x:Static loc:Strings.BackupsScreen_PreviousTitle}" Foreground="{DynamicResource HighTextBrush}" TextWrapping="Wrap" />
+                    <TextBlock DockPanel.Dock="Top" x:Name="BackupsPreviousAmount" Style="{StaticResource PearlUiStrongTextStyle}" Text="{Binding BackupPreviousText}" Foreground="{DynamicResource TextBrush}" Margin="0,6,0,0" />
+                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource PearlCaptionTextStyle}" Text="{x:Static loc:Strings.BackupsScreen_PreviousText}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,12" />
+                    <WrapPanel DockPanel.Dock="Bottom">
+                        <Button x:Name="BackupsPreviousShowButton" Content="{x:Static loc:Strings.Common_ShowInExplorer}" Command="{Binding ShowPreviousVersionsCommand}" Style="{StaticResource PearlToolbarButtonStyle}" Margin="0,0,8,0" />
+                        <Button x:Name="BackupsPreviousClearButton" Content="{x:Static loc:Strings.BackupsScreen_ClearEllipsis}" Command="{Binding ClearPreviousVersionsCommand}" Style="{StaticResource PearlLinkButtonStyle}" VerticalAlignment="Center" />
+                    </WrapPanel>
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <!-- Catalog copies (T150): one status line, the explanation and Make a copy now; the automatic copy's tick; the list
+             and the folder's button only when there are copies. Never "Backups" here (the page's name): only catalog copies. -->
+        <TextBlock Style="{StaticResource PearlSettingsGroupTitleStyle}" Text="{x:Static loc:Strings.BackupsScreen_CatalogTitle}" Margin="2,24,0,10" />
+        <Border Style="{StaticResource PearlSettingsGroupStyle}">
+            <StackPanel>
+                <Border Style="{StaticResource PearlSettingsRowStyle}">
+                    <DockPanel>
+                        <Button x:Name="BackUpCatalogButton" DockPanel.Dock="Right" Content="{x:Static loc:Strings.BackupsScreen_CatalogNow}" Command="{Binding BackupDatabaseCommand}"
+                                Style="{StaticResource PearlToolbarButtonStyle}" Margin="16,0,0,0" VerticalAlignment="Center" />
+                        <StackPanel>
+                            <TextBlock x:Name="CatalogCopiesStatus" Style="{StaticResource PearlSettingsRowTitleStyle}" Text="{Binding CatalogCopiesStatusText}" TextWrapping="Wrap" />
+                            <TextBlock Style="{StaticResource PearlSettingsRowCaptionStyle}" Text="{x:Static loc:Strings.BackupsScreen_CatalogText}" TextWrapping="Wrap" />
+                            <TextBlock x:Name="CatalogCopyOld" Style="{StaticResource PearlSettingsRowCaptionStyle}" Text="{x:Static loc:Strings.BackupsScreen_CatalogOld}" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource PearlWarningTextBrush}" Visibility="{Binding IsCatalogCopyOld, Converter={StaticResource BoolToVisibility}}" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <Border Style="{StaticResource PearlSettingsLastRowStyle}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Style="{StaticResource PearlSavedNoticeStyle}" Visibility="{Binding IsAutomaticBackupSaved, Converter={StaticResource BoolToVisibility}}" />
+                            <CheckBox x:Name="AutomaticBackupSetting" Style="{StaticResource PearlOptionCheckBoxStyle}" IsChecked="{Binding SettingsAutomaticCatalogBackup}"
+                                      AutomationProperties.Name="{x:Static loc:Strings.BackupsScreen_CatalogAuto}" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock Style="{StaticResource PearlSettingsRowTitleStyle}" Text="{x:Static loc:Strings.BackupsScreen_CatalogAuto}" />
+                            <TextBlock Style="{StaticResource PearlSettingsRowCaptionStyle}" TextWrapping="Wrap" Text="{x:Static loc:Strings.BackupsScreen_CatalogAutoText}" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+        <!-- The copies, newest first, each with Restore…; then the folder. Not shown at all without copies. -->
+        <Border x:Name="CatalogCopiesList" Style="{StaticResource PearlSettingsGroupStyle}" Margin="0,10,0,0"
+                Visibility="{Binding HasDatabaseBackups, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel>
+                <ItemsControl x:Name="SettingsBackupList" ItemsSource="{Binding DatabaseBackups}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border x:Name="BackupRow" Style="{StaticResource PearlSettingsRowStyle}" MinHeight="0" Padding="16,7" ToolTip="{Binding ToolTip}">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="{x:Static loc:Strings.MainSettings_RestoreEllipsis}" Style="{StaticResource PearlToolbarButtonStyle}" Margin="16,0,0,0" VerticalAlignment="Center"
+                                            Command="{Binding DataContext.RestoreBackupCommand, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
+                                            CommandParameter="{Binding}" AutomationProperties.Name="{Binding CreatedAt, StringFormat={x:Static loc:Strings.MainSettings_RestoreBackupOf}}" />
+                                    <TextBlock DockPanel.Dock="Right" Style="{StaticResource PearlCaptionTextStyle}" Text="{Binding Size}" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Style="{StaticResource PearlUiTextStyle}" Text="{Binding CreatedAt}" Foreground="{DynamicResource HighTextBrush}" Width="230" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Style="{StaticResource PearlCaptionTextStyle}" Text="{Binding Kind}" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" />
+                                </DockPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Border Style="{StaticResource PearlSettingsLastRowStyle}" MinHeight="0" Padding="16,10">
+                    <Button x:Name="OpenCatalogCopiesFolder" Content="{x:Static loc:Strings.BackupsScreen_CatalogOpenFolder}" Command="{Binding OpenBackupsFolderCommand}"
+                            Style="{StaticResource PearlToolbarButtonStyle}" HorizontalAlignment="Left" />
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <!-- How it works. -->
+        <TextBlock Style="{StaticResource PearlSettingsGroupTitleStyle}" Text="{x:Static loc:Strings.BackupsScreen_HowTitle}" Margin="2,24,0,10" />
+        <Grid x:Name="BackupsHow">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource BackupsHowStyle}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource PearlUiStrongTextStyle}" Text="{x:Static loc:Strings.BackupsScreen_HowAutoTitle}" Foreground="{DynamicResource HighTextBrush}" TextWrapping="Wrap" />
+                    <TextBlock Style="{StaticResource PearlCaptionTextStyle}" Text="{x:Static loc:Strings.BackupsScreen_HowAutoText}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="2" Style="{StaticResource BackupsHowStyle}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource PearlUiStrongTextStyle}" Text="{x:Static loc:Strings.BackupsScreen_HowCheckedTitle}" Foreground="{DynamicResource HighTextBrush}" TextWrapping="Wrap" />
+                    <TextBlock Style="{StaticResource PearlCaptionTextStyle}" Text="{x:Static loc:Strings.BackupsScreen_HowCheckedText}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="4" Style="{StaticResource BackupsHowStyle}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource PearlUiStrongTextStyle}" Text="{x:Static loc:Strings.BackupsScreen_HowKeptTitle}" Foreground="{DynamicResource HighTextBrush}" TextWrapping="Wrap" />
+                    <TextBlock Style="{StaticResource PearlCaptionTextStyle}" Text="{x:Static loc:Strings.BackupsScreen_HowKeptText}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </StackPanel>
+</UserControl>

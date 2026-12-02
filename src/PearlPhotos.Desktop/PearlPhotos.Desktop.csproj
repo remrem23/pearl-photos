@@ -1,0 +1,62 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\PearlPhotos.Core\PearlPhotos.Core.csproj" />
+    <ProjectReference Include="..\PearlPhotos.Storage\PearlPhotos.Storage.csproj" />
+    <ProjectReference Include="..\PearlPhotos.Import\PearlPhotos.Import.csproj" />
+    <ProjectReference Include="..\PearlPhotos.Media\PearlPhotos.Media.csproj" />
+    <ProjectReference Include="..\PearlPhotos.Workers\PearlPhotos.Workers.csproj" />
+    <ProjectReference Include="..\PearlPhotos.Diagnostics\PearlPhotos.Diagnostics.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\Brand\logo.png" />
+    <!-- The application icon (T115): the exe, every window, the installer. Made by tools\icons\make-app-icon.ps1. -->
+    <Resource Include="Assets\Brand\PearlPhotos.ico" />
+    <!-- The import button's pearl; every other icon is a PearlIcon (Phosphor geometries, Themes/PearlIconGeometries.xaml). -->
+    <Resource Include="Assets\Icons\importpearl.png" />
+    <Resource Include="Assets\Backgrounds\*.png" />
+    <!-- Inter Display SemiBold 4.1 (OFL-1.1): page titles and large headings. See docs/THIRD_PARTY_NOTICES.md. -->
+    <Resource Include="Assets\Fonts\*.ttf" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Settings → General → User Guide opens this local copy (T26), not a web page. -->
+    <Content Include="..\..\docs\USER_GUIDE.md" Link="Docs\User Guide.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- T199: Settings → General → About → Licenses opens these local copies. -->
+    <Content Include="..\..\docs\THIRD_PARTY_NOTICES.md;..\..\docs\MAP_DATA.md;..\..\docs\*_LICENSE.txt" Link="Docs\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- T199 (D54): "Places": the map page, MapLibre GL JS 5.24.1, pmtiles.js 4.5.0, Noto Sans glyphs and the world map
+         to zoom 7 (tools\map\build-world-map.ps1). Given to the map only by PlacesMapServer, never from the internet. -->
+    <Content Include="Places\Web\**\*" Link="Places\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- T203: the countries whose detailed maps can be downloaded (tools/map/build-country-map.ps1), with their SHA-256. -->
+    <Content Include="Places\Catalog\country-maps.json" Link="PlacesCatalog\country-maps.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- T199: the map runs in Microsoft Edge WebView2 (part of Windows 11; Pearl never installs it). -->
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- T205 (D59): People. Of ONNX Runtime's native package only the Windows x64 library is shipped (its other platforms
+         are 200 MB nobody runs); RetinaFace MobileNetV2 and SFace beside the exe, unchanged (licenses in
+         docs\RETINAFACE_LICENSE.txt and docs\SFACE_LICENSE.txt). The command line has no People and gets none of it. -->
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.23.2" ExcludeAssets="all" GeneratePathProperty="true" />
+    <Content Include="$(PkgMicrosoft_ML_OnnxRuntime)\runtimes\win-x64\native\onnxruntime.dll;$(PkgMicrosoft_ML_OnnxRuntime)\runtimes\win-x64\native\onnxruntime_providers_shared.dll" Link="%(Filename)%(Extension)" Visible="false" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\PearlPhotos.Media\Faces\Models\*.onnx" Link="Models\Faces\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <ApplicationIcon>Assets\Brand\PearlPhotos.ico</ApplicationIcon>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="PearlPhotos.Tests" />
+  </ItemGroup>
+
+</Project>

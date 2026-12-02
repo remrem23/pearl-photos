@@ -1,0 +1,2768 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:desktop="clr-namespace:PearlPhotos.Desktop"
+                    xmlns:loc="clr-namespace:PearlPhotos.Core.Localization;assembly=PearlPhotos.Core"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+    <Style x:Key="PearlFocusVisualStyle">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Border Margin="1"
+                            BorderBrush="{DynamicResource MoonlightBlueBrush}"
+                            BorderThickness="1.5"
+                            CornerRadius="14" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="PearlGlassPanelStyle" TargetType="{x:Type Border}">
+        <Setter Property="Background" Value="{DynamicResource PearlGlassPanelBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource PearlGlassPanelBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="Padding" Value="16" />
+    </Style>
+
+    <Style x:Key="PearlLightCardStyle" TargetType="{x:Type Border}">
+        <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource SoftBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="14" />
+    </Style>
+
+    <Style x:Key="PearlButtonStyle" TargetType="{x:Type Button}">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource HighTextBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GlassBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="14,8" />
+        <Setter Property="MinHeight" Value="36" />
+        <Setter Property="Margin" Value="0,0,8,0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource PearlFocusVisualStyle}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border x:Name="Root"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="12"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          TextElement.Foreground="{TemplateBinding Foreground}"
+                                          RecognizesAccessKey="True" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource MoonlightBlueBrush}" />
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlButtonHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlButtonPressedBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Foreground" Value="{DynamicResource DisabledTextBrush}" />
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlButtonDisabledBrush}" />
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource PearlButtonDisabledBorderBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="{x:Type Button}" BasedOn="{StaticResource PearlButtonStyle}" />
+
+    <Style x:Key="PearlPrimaryButtonStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource PearlButtonStyle}">
+        <Setter Property="Background" Value="{DynamicResource PrimaryActionBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource PearlPrimaryButtonBorderBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource GraphiteGlassBrush}" />
+    </Style>
+
+    <Style x:Key="PearlImportButtonStyle" TargetType="{x:Type Button}">
+        <Setter Property="Foreground" Value="{DynamicResource HighTextBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource PearlImportButtonBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="14,8,18,8" />
+        <Setter Property="Height" Value="46" />
+        <Setter Property="MinWidth" Value="154" />
+        <Setter Property="FontSize" Value="{StaticResource PearlFontSizeBody}" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource PearlFocusVisualStyle}" />
+        <Setter Property="Background">
+            <Setter.Value>
+                <DynamicResource ResourceKey="PearlImportButtonBackgroundBrush" />
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Grid>
+                        <Border Background="{DynamicResource PearlImportButtonSurfaceBrush}"
+                                CornerRadius="23"
+                                Margin="4,6,4,0"
+                                IsHitTestVisible="False"
+                                Effect="{DynamicResource PearlGlowShadow}" />
+                        <Border x:Name="Root"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="23"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              TextElement.Foreground="{TemplateBinding Foreground}" />
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlImportButtonHoverBrush}" />
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource PearlImportButtonHoverBorderBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlImportButtonPressedBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="PearlDangerButtonStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource PearlButtonStyle}">
+        <Setter Property="Background" Value="{DynamicResource DangerSurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource PearlDangerButtonBorderBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+    </Style>
+
+    <Style x:Key="PearlIconButtonStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource PearlButtonStyle}">
+        <Setter Property="Padding" Value="10,8" />
+        <Setter Property="MinWidth" Value="36" />
+        <Setter Property="Height" Value="38" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="PearlTopbarIconButtonStyle" TargetType="{x:Type Button}">
+        <Setter Property="Foreground" Value="{DynamicResource PearlIconBrush}" />
+        <Setter Property="Width" Value="38" />
+        <Setter Property="Height" Value="38" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Margin" Value="2,0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border x:Name="Root"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="10"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          RecognizesAccessKey="True" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlTopbarIconButtonHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlTopbarIconButtonPressedBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlTopbarIconButtonFocusedBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="PearlWindowButtonStyle" TargetType="{x:Type Button}">
+        <Setter Property="Foreground" Value="{DynamicResource PearlIconBrush}" />
+        <Setter Property="Width" Value="46" />
+        <Setter Property="Height" Value="40" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Margin" Value="1,0,0,0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border x:Name="Root"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="10"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          RecognizesAccessKey="True" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlWindowButtonHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlWindowButtonPressedBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlWindowButtonFocusedBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="PearlCloseWindowButtonStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource PearlWindowButtonStyle}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border x:Name="Root"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="10"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          RecognizesAccessKey="True" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlCloseWindowButtonHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlCloseWindowButtonPressedBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlCloseWindowButtonFocusedBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="PearlHeroActionButtonStyle" TargetType="{x:Type Button}">
+        <Setter Property="Width" Value="256" />
+        <Setter Property="Height" Value="84" />
+        <Setter Property="Padding" Value="22,11,16,11" />
+        <Setter Property="Background" Value="{DynamicResource PearlHeroActionButtonBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource PearlHeroActionButtonBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{DynamicResource HighTextBrush}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource PearlFocusVisualStyle}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Grid>
+                        <Border Background="{DynamicResource PearlHeroActionButtonSurfaceBrush}"
+                                CornerRadius="16"
+                                Margin="3,4,3,0"
+                                IsHitTestVisible="False"
+                                Effect="{DynamicResource PearlSoftShadow}" />
+                        <Border x:Name="Root"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="16"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              TextElement.Foreground="{TemplateBinding Foreground}"
+                                              RecognizesAccessKey="True" />
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource PearlHeroActionButtonHoverBorderBrush}" />
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlHeroActionButtonHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlHeroActionButtonPressedBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlHeroActionButtonDisabledBrush}" />
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource PearlHeroActionButtonDisabledBorderBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="PearlLinkButtonStyle" TargetType="{x:Type Button}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="Padding" Value="9,6" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource PearlFocusVisualStyle}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border x:Name="Root"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="13"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          TextElement.Foreground="{TemplateBinding Foreground}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlLinkButtonHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlLinkButtonPressedBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <!-- T185: a link that can't be pressed looks so, as the buttons beside it do (Backups: "Remove from copies…" in an
+             empty block looked pressable beside its grey "See the list"). -->
+        <Style.Triggers>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.45" />
+                <Setter Property="Cursor" Value="Arrow" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="PearlActionTileButtonStyle" TargetType="{x:Type Button}">
+        <Setter Property="Background" Value="{DynamicResource PearlActionTileButtonBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource HighTextBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource PearlActionTileButtonBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="8,0" />
+        <Setter Property="Height" Value="42" />
+        <Setter Property="FontSize" Value="{StaticResource PearlFontSizeCaption}" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource PearlFocusVisualStyle}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Grid>
+                        <Border Background="{DynamicResource PearlActionTileButtonSurfaceBrush}"
+                                CornerRadius="10"
+                                Margin="2,3,2,0"
+                                IsHitTestVisible="False"
+                                Effect="{DynamicResource PearlSoftShadow}" />
+                        <Border x:Name="Root"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="10"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              TextElement.Foreground="{TemplateBinding Foreground}"
+                                              RecognizesAccessKey="True" />
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource PearlActionTileButtonHoverBorderBrush}" />
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlActionTileButtonHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlActionTileButtonPressedBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.55" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="PearlDangerActionTileButtonStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource PearlActionTileButtonStyle}">
+        <Setter Property="Foreground" Value="{DynamicResource PearlDangerActionTileButtonTextBrush}" />
+    </Style>
+
+    <Style x:Key="PearlLinkToggleStyle" TargetType="{x:Type ToggleButton}">
+        <Setter Property="Foreground" Value="{DynamicResource PearlLinkToggleTextBrush}" />
+        <Setter Property="FontSize" Value="{StaticResource PearlFontSizeCaption}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource PearlFocusVisualStyle}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ToggleButton}">
+                    <Border Background="Transparent" Padding="2,1">
+                        <ContentPresenter TextElement.Foreground="{TemplateBinding Foreground}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Foreground" Value="{DynamicResource PearlLinkToggleHoverTextBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="PearlGlassCircleButtonStyle" TargetType="{x:Type Button}">
+        <Setter Property="Foreground" Value="{DynamicResource PearlIconStrongBrush}" />
+        <Setter Property="Width" Value="30" />
+        <Setter Property="Height" Value="30" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource PearlFocusVisualStyle}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border x:Name="Root"
+                            Background="{DynamicResource PearlGlassCircleButtonRootBrush}"
+                            BorderBrush="{DynamicResource PearlGlassCircleButtonRootBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="15"
+                            Effect="{DynamicResource PearlSoftShadow}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlGlassCircleButtonHoverBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="PearlIconOnlyButtonStyle" TargetType="{x:Type Button}">
+        <Setter Property="Foreground" Value="{DynamicResource PearlIconBrush}" />
+        <Setter Property="Width" Value="28" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource PearlFocusVisualStyle}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border x:Name="Root" Background="Transparent" CornerRadius="14">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlIconOnlyButtonHoverBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- The viewer's LIVE badge (T44): the Live icon and LIVE on a light pill, on the photo; the icon turns while the motion
+         plays (the viewer's IsPlaying). It never takes the keyboard: Space is the window's. -->
+    <Style x:Key="PearlLiveBadgeButtonStyle" TargetType="{x:Type Button}">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border x:Name="Root"
+                            Background="{StaticResource PearlLiveBadgeBrush}"
+                            CornerRadius="12"
+                            Padding="7,4,10,4">
+                        <StackPanel Orientation="Horizontal">
+                            <!-- The icon turns inside its own 16 px box (the icon itself is never transformed). -->
+                            <Grid x:Name="Ring"
+                                  Width="16"
+                                  Height="16"
+                                  RenderTransformOrigin="0.5,0.5"
+                                  VerticalAlignment="Center"
+                                  Margin="0,0,6,0">
+                                <Grid.RenderTransform>
+                                    <RotateTransform />
+                                </Grid.RenderTransform>
+                                <desktop:PearlIcon Kind="Live" Size="16" Foreground="{StaticResource PearlLiveBadgeTextBrush}" />
+                            </Grid>
+                            <TextBlock Style="{StaticResource PearlTileBadgeTextStyle}"
+                                       Text="LIVE"
+                                       Foreground="{StaticResource PearlLiveBadgeTextBrush}"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{StaticResource PearlLiveBadgeHoverBrush}" />
+                        </Trigger>
+                        <DataTrigger Binding="{Binding IsPlaying}" Value="True">
+                            <DataTrigger.EnterActions>
+                                <BeginStoryboard x:Name="Turning">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Ring"
+                                                         Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
+                                                         From="0"
+                                                         To="360"
+                                                         Duration="0:0:1.6"
+                                                         RepeatBehavior="Forever" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </DataTrigger.EnterActions>
+                            <DataTrigger.ExitActions>
+                                <StopStoryboard BeginStoryboardName="Turning" />
+                            </DataTrigger.ExitActions>
+                        </DataTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Previous / next beside the viewer's photo (T44): round, shown while the pointer is over the photo area (the nearest
+         Grid), hidden where there is no previous or next photo. -->
+    <Style x:Key="PearlViewerSideButtonStyle" TargetType="{x:Type Button}">
+        <Setter Property="Width" Value="44" />
+        <Setter Property="Height" Value="44" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{DynamicResource PearlIconStrongBrush}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Opacity" Value="0" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource PearlFocusVisualStyle}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border x:Name="Root"
+                            Background="{StaticResource PearlViewerSideButtonBrush}"
+                            BorderBrush="{DynamicResource GlassBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="22">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{StaticResource PearlLiveBadgeHoverBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType={x:Type Grid}}}" Value="True">
+                <DataTrigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.15" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </DataTrigger.EnterActions>
+                <DataTrigger.ExitActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.15" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </DataTrigger.ExitActions>
+            </DataTrigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Visibility" Value="Hidden" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- A tool of the viewer's top bar that stays on or off (the details panel): the soft accent while on. -->
+    <Style x:Key="PearlViewerToolToggleStyle" TargetType="{x:Type ToggleButton}">
+        <Setter Property="Width" Value="38" />
+        <Setter Property="Height" Value="38" />
+        <Setter Property="Foreground" Value="{DynamicResource PearlIconBrush}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource PearlFocusVisualStyle}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ToggleButton}">
+                    <Border x:Name="Root" Background="Transparent" CornerRadius="10">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlFilterChipHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlFilterChipSelectedBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource PearlFilterChipSelectedTextBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="PearlOptionCheckBoxStyle" TargetType="{x:Type CheckBox}">
+        <Setter Property="Foreground" Value="{DynamicResource HighTextBrush}" />
+        <Setter Property="FontSize" Value="{StaticResource PearlFontSizeUi}" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource PearlFocusVisualStyle}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type CheckBox}">
+                    <StackPanel Orientation="Horizontal" Background="Transparent">
+                        <Grid Width="16" Height="16" Margin="0,0,11,0" VerticalAlignment="Center">
+                            <Border x:Name="Indicator"
+                                    CornerRadius="4"
+                                    Background="{DynamicResource PearlOptionCheckBoxIndicatorBrush}"
+                                    BorderBrush="{DynamicResource PearlOptionCheckBoxIndicatorBorderBrush}"
+                                    BorderThickness="1.2" />
+                            <desktop:PearlIcon x:Name="CheckMark"
+                                               Kind="Check"
+                                               Size="16"
+                                               Foreground="{DynamicResource PearlIconInverseBrush}"
+                                               Visibility="Collapsed" />
+                        </Grid>
+                        <ContentPresenter VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}" />
+                    </StackPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Indicator" Property="Background" Value="{DynamicResource PearlOptionCheckBoxIndicatorCheckedBrush}" />
+                            <Setter TargetName="Indicator" Property="BorderBrush" Value="{DynamicResource PearlOptionCheckBoxIndicatorCheckedBorderBrush}" />
+                            <Setter TargetName="CheckMark" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Indicator" Property="BorderBrush" Value="{DynamicResource PearlOptionCheckBoxIndicatorHoverBorderBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- The pills keep their words 20 px from the rounded ends (Padding, T65): before, the template left Padding out, so a
+         plain "Choose folder…" touched its ends unless the button carried a TextBlock with a margin of its own. -->
+    <Style x:Key="PearlPillPrimaryButtonStyle" TargetType="{x:Type Button}">
+        <Setter Property="Foreground" Value="{DynamicResource PearlPillPrimaryButtonTextBrush}" />
+        <Setter Property="FontSize" Value="{StaticResource PearlFontSizeUi}" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Height" Value="46" />
+        <Setter Property="Padding" Value="20,0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource PearlFocusVisualStyle}" />
+        <Setter Property="Background">
+            <Setter.Value>
+                <DynamicResource ResourceKey="PearlPillPrimaryButtonBackgroundBrush" />
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Grid>
+                        <Border Background="{DynamicResource PearlPillPrimaryButtonSurfaceBrush}"
+                                CornerRadius="23"
+                                Margin="6,6,6,0"
+                                IsHitTestVisible="False"
+                                Effect="{DynamicResource PearlGlowShadow}" />
+                        <Border x:Name="Root"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{DynamicResource PearlPillPrimaryButtonRootBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="23">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              Margin="{TemplateBinding Padding}"
+                                              TextElement.Foreground="{TemplateBinding Foreground}" />
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource PearlPillPrimaryButtonHoverBorderBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.6" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="PearlPillSecondaryButtonStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource PearlPillPrimaryButtonStyle}">
+        <Setter Property="Background" Value="{DynamicResource PearlPillSecondaryButtonBrush}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border x:Name="Root"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{DynamicResource PearlPillSecondaryButtonRootBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="23">
+                        <ContentPresenter HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          Margin="{TemplateBinding Padding}"
+                                          TextElement.Foreground="{TemplateBinding Foreground}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource PearlPillSecondaryButtonHoverBorderBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.6" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- T190: the size of a menu item; the main window's sidebar makes it smaller on a low window (1280 x 720), so the whole
+         menu shows without scrolling. -->
+    <sys:Double x:Key="PearlNavItemMinHeight">32</sys:Double>
+    <Thickness x:Key="PearlNavItemPadding">10,5</Thickness>
+
+    <Style x:Key="PearlNavRadioStyle" TargetType="{x:Type RadioButton}">
+        <Style.Resources>
+            <!-- The icon of a navigation item: the icon grey, and solid (Fill) in the accent colour on the active item. -->
+            <Style TargetType="{x:Type desktop:PearlIcon}">
+                <Setter Property="Foreground" Value="{DynamicResource PearlIconBrush}" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsChecked, RelativeSource={RelativeSource AncestorType=RadioButton}}" Value="True">
+                        <Setter Property="Variant" Value="Fill" />
+                        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </Style.Resources>
+        <Setter Property="Foreground" Value="{DynamicResource PearlNavRadioTextBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="{DynamicResource PearlNavItemPadding}" />
+        <Setter Property="Margin" Value="0,0,0,1" />
+        <Setter Property="FontSize" Value="{StaticResource PearlFontSizeUi}" />
+        <Setter Property="MinHeight" Value="{DynamicResource PearlNavItemMinHeight}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource PearlFocusVisualStyle}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type RadioButton}">
+                    <Grid UseLayoutRounding="True" SnapsToDevicePixels="True">
+                        <Border x:Name="SelectedGlow"
+                                Background="{DynamicResource PearlNavRadioSelectedGlowBrush}"
+                                CornerRadius="10"
+                                Margin="0"
+                                Opacity="0"
+                                IsHitTestVisible="False"
+                                Effect="{DynamicResource PearlGlowShadow}" />
+                        <Border x:Name="Root"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="10" />
+                        <Border x:Name="Sheen"
+                                CornerRadius="10"
+                                Opacity="0"
+                                IsHitTestVisible="False">
+                            <Border.Background>
+                                <DynamicResource ResourceKey="PearlNavRadioSheenBrush" />
+                            </Border.Background>
+                        </Border>
+                        <ContentPresenter Margin="{TemplateBinding Padding}"
+                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          TextElement.Foreground="{TemplateBinding Foreground}"
+                                          SnapsToDevicePixels="True" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlNavRadioHoverBrush}" />
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource PearlNavRadioHoverBorderBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource ActiveNavigationBrush}" />
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource PearlNavRadioCheckedBorderBrush}" />
+                            <Setter TargetName="SelectedGlow" Property="Opacity" Value="1" />
+                            <Setter TargetName="Sheen" Property="Opacity" Value="1" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Foreground" Value="{DynamicResource PearlNavRadioDisabledTextBrush}" />
+                            <Setter TargetName="Root" Property="Background" Value="Transparent" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- T177: a link on the sidebar ("Support the author"): as tall as a menu item, the accent of Pearl's links, no fill; a
+         soft fill under the mouse like a menu item's; never shown as the selected section (it is a link, not a page). -->
+    <Style x:Key="PearlSidebarLinkButtonStyle" TargetType="{x:Type Button}">
+        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="{DynamicResource PearlNavItemPadding}" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="FontSize" Value="{StaticResource PearlFontSizeUi}" />
+        <Setter Property="MinHeight" Value="{DynamicResource PearlNavItemMinHeight}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource PearlFocusVisualStyle}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border x:Name="Root"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="10"
+                            SnapsToDevicePixels="True">
+                        <ContentPresenter Margin="{TemplateBinding Padding}"
+                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          TextElement.Foreground="{TemplateBinding Foreground}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlNavRadioHoverBrush}" />
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource PearlNavRadioHoverBorderBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="PearlToolbarButtonStyle" TargetType="{x:Type Button}">
+        <Setter Property="Height" Value="34" />
+        <Setter Property="MinWidth" Value="34" />
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="Background" Value="{DynamicResource PearlToolbarButtonBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource PearlToolbarButtonBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{DynamicResource HighTextBrush}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource PearlFocusVisualStyle}" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border x:Name="Root"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="17"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          TextElement.Foreground="{TemplateBinding Foreground}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlToolbarButtonHoverBrush}" />
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource PearlToolbarButtonHoverBorderBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlToolbarButtonPressedBrush}" />
+                        </Trigger>
+                        <!-- Off looks off (T53): Check now while a check runs, and every other toolbar button. -->
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45" />
+                            <Setter Property="Cursor" Value="Arrow" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- A link in a sentence (Details): accent text, underlined by its content, no box. -->
+    <Style x:Key="PearlTextLinkButtonStyle" TargetType="{x:Type Button}">
+        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource PearlFocusVisualStyle}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <ContentPresenter TextElement.Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource HighTextBrush}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="PearlToolbarToggleStyle" TargetType="{x:Type ToggleButton}">
+        <Setter Property="Height" Value="34" />
+        <Setter Property="MinWidth" Value="34" />
+        <Setter Property="Padding" Value="10,0" />
+        <Setter Property="Background" Value="{DynamicResource PearlToolbarToggleBrush}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource PearlFocusVisualStyle}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ToggleButton}">
+                    <Border x:Name="Root"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="17"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          TextElement.Foreground="{TemplateBinding Foreground}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlToolbarToggleHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlToolbarToggleCheckedBrush}" />
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource PearlToolbarToggleCheckedBorderBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Large grid / compact grid / list: icon-only toggles in the icon grey (like the other toolbar icons), the
+         chosen one in the accent colour (from PearlToolbarToggleStyle). -->
+    <Style x:Key="PearlViewModeToggleStyle" TargetType="{x:Type ToggleButton}" BasedOn="{StaticResource PearlToolbarToggleStyle}">
+        <Setter Property="Foreground" Value="{DynamicResource PearlIconBrush}" />
+    </Style>
+
+    <!-- The gallery's capsule (T44, the owner's choice "C · floating capsule"): radius 16, the glass fill with a thin line
+         and a soft neutral shadow, no inner gradient. It shows once the toolbar sticks (the window fades it in). -->
+    <Style x:Key="PearlGalleryCapsuleStyle" TargetType="{x:Type Border}">
+        <Setter Property="Background" Value="{DynamicResource PearlGalleryCapsuleBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource PearlGalleryCapsuleBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+
+    <!-- The capsule's soft neutral shadow: three rounded layers under it, each wider, lower and fainter (no effect: drawn once
+         with the stuck toolbar's bitmap, nothing to blur in every scroll frame). -->
+    <Style x:Key="PearlCapsuleShadeStyle" TargetType="{x:Type Border}">
+        <Setter Property="Background" Value="{DynamicResource PearlCapsuleShadeBrush}" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+
+    <!-- The tile sizes in the capsule: three small buttons on a soft track; the chosen one on white with the accent. -->
+    <Style x:Key="PearlSegmentToggleStyle" TargetType="{x:Type ToggleButton}">
+        <Setter Property="Width" Value="32" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="Foreground" Value="{DynamicResource PearlIconBrush}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource PearlFocusVisualStyle}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ToggleButton}">
+                    <Border x:Name="Root" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="8">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlFilterChipHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlSegmentChosenBrush}" />
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource PearlSegmentChosenBorderBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource PearlFilterChipSelectedTextBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- The capsule's pill buttons (Filters, Back to Albums): white, a thin line, radius 10; Filters on: the soft accent. -->
+    <Style x:Key="PearlCapsulePillToggleStyle" TargetType="{x:Type ToggleButton}">
+        <Setter Property="Height" Value="32" />
+        <Setter Property="Padding" Value="11,0" />
+        <Setter Property="Background" Value="{DynamicResource PearlCardBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource PearlSegmentChosenBorderBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource PearlFocusVisualStyle}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ToggleButton}">
+                    <Border x:Name="Root" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlFilterChipHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlFilterChipSelectedBrush}" />
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource PearlFilterChipSelectedTextBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="PearlCapsulePillButtonStyle" TargetType="{x:Type Button}">
+        <Setter Property="Height" Value="32" />
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="Background" Value="{DynamicResource PearlCardBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource PearlSegmentChosenBorderBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource PearlFocusVisualStyle}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border x:Name="Root" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlFilterChipHoverBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- A chip of the Filters row: a type with its count, Favorites, GPS. Chosen: accent outline on the soft accent. -->
+    <Style x:Key="PearlFilterChipStyle" TargetType="{x:Type ToggleButton}">
+        <Setter Property="Height" Value="32" />
+        <Setter Property="Padding" Value="10,0" />
+        <Setter Property="Margin" Value="0,0,5,6" />
+        <Setter Property="Background" Value="{DynamicResource PearlFilterChipBrush}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="FontFamily" Value="{StaticResource PearlFontFamily}" />
+        <Setter Property="FontSize" Value="{StaticResource PearlFontSizeUi}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource PearlFocusVisualStyle}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ToggleButton}">
+                    <Border x:Name="Root"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="16"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          TextElement.Foreground="{TemplateBinding Foreground}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlFilterChipHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlFilterChipSelectedBrush}" />
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource PearlFilterChipSelectedTextBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- The count after a chip's label ("Videos 59"): the chip's colour, quieter. -->
+    <Style x:Key="PearlFilterChipCountStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource PearlCaptionTextStyle}">
+        <Setter Property="Margin" Value="6,0,0,0" />
+        <Setter Property="Opacity" Value="0.72" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- A small count on a button (the number of chosen filters on Filters). -->
+    <Style x:Key="PearlCountBadgeStyle" TargetType="{x:Type Border}">
+        <Setter Property="MinWidth" Value="18" />
+        <Setter Property="Height" Value="18" />
+        <Setter Property="CornerRadius" Value="9" />
+        <Setter Property="Padding" Value="5,0" />
+        <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="PearlCountBadgeTextStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource PearlCaptionTextStyle}">
+        <Setter Property="FontSize" Value="{StaticResource PearlFontSizeTileBadge}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
+        <Setter Property="Foreground" Value="{DynamicResource PearlOnAccentTextBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- Expander: the header text after a caret icon (right when closed, down when open), in the Expander's own
+         Foreground; no WPF default circle arrow. -->
+    <Style TargetType="{x:Type Expander}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Expander}">
+                    <DockPanel>
+                        <ToggleButton DockPanel.Dock="Top"
+                                      HorizontalAlignment="Left"
+                                      Cursor="Hand"
+                                      FocusVisualStyle="{StaticResource PearlFocusVisualStyle}"
+                                      Foreground="{TemplateBinding Foreground}"
+                                      Content="{TemplateBinding Header}"
+                                      ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                      IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="{x:Type ToggleButton}">
+                                    <StackPanel Orientation="Horizontal" Background="Transparent">
+                                        <desktop:PearlIcon x:Name="Caret"
+                                                           Kind="CaretRight"
+                                                           Size="16"
+                                                           Margin="0,0,6,0"
+                                                           VerticalAlignment="Center" />
+                                        <ContentPresenter VerticalAlignment="Center" RecognizesAccessKey="True" />
+                                    </StackPanel>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsChecked" Value="True">
+                                            <Setter TargetName="Caret" Property="Kind" Value="CaretDown" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </ToggleButton.Template>
+                        </ToggleButton>
+                        <ContentPresenter x:Name="ExpandedContent" Visibility="Collapsed" Focusable="False" />
+                    </DockPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsExpanded" Value="True">
+                            <Setter TargetName="ExpandedContent" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="PearlSegmentRadioStyle" TargetType="{x:Type RadioButton}">
+        <Setter Property="Height" Value="34" />
+        <Setter Property="Padding" Value="14,0" />
+        <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type RadioButton}">
+                    <Border x:Name="Root"
+                            Background="Transparent"
+                            BorderBrush="Transparent"
+                            BorderThickness="1"
+                            CornerRadius="14"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          TextElement.Foreground="{TemplateBinding Foreground}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlSegmentRadioHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlSegmentRadioCheckedBrush}" />
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource PearlSegmentRadioCheckedBorderBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource HighTextBrush}" />
+                            <Setter Property="FontWeight" Value="SemiBold" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="{x:Type TextBox}">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource HighTextBrush}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GlassBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="10,7" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource PearlFocusVisualStyle}" />
+        <!-- Pearl's own frame (T14c): WPF's template draws a system blue frame under the mouse and with the focus. -->
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type TextBox}">
+                    <Border x:Name="Root"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="8"
+                            SnapsToDevicePixels="True">
+                        <ScrollViewer x:Name="PART_ContentHost" Padding="{TemplateBinding Padding}" Focusable="False"
+                                      HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource PearlFilterTextBoxHoverBorderBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource PearlFilterTextBoxFocusedBorderBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Root" Property="Opacity" Value="0.6" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="PearlFilterTextBoxStyle" TargetType="{x:Type TextBox}">
+        <Setter Property="Background" Value="{DynamicResource PearlFilterTextBoxBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource HighTextBrush}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GlassBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="13,0" />
+        <Setter Property="Height" Value="34" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource PearlFocusVisualStyle}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type TextBox}">
+                    <Border x:Name="Root"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="17"
+                            Padding="{TemplateBinding Padding}">
+                        <ScrollViewer x:Name="PART_ContentHost" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource PearlFilterTextBoxHoverBorderBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource PearlFilterTextBoxFocusedBorderBrush}" />
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlFilterTextBoxFocusedBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="{x:Type Image}">
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="Stretch" Value="Uniform" />
+        <Setter Property="RenderOptions.BitmapScalingMode" Value="HighQuality" />
+    </Style>
+
+    <Style x:Key="PearlSoftListBoxStyle" TargetType="{x:Type ListBox}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GlassBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+
+    <Style x:Key="PearlComboToggleButtonStyle" TargetType="{x:Type ToggleButton}">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ToggleButton}">
+                    <Border x:Name="Root"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{Binding Tag, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}, TargetNullValue=18, FallbackValue=18}"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Stretch"
+                                          VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource MoonlightBlueBrush}" />
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlComboToggleButtonHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource PearlComboToggleButtonCheckedBorderBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="{x:Type ComboBox}">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource HighTextBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GlassBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="13,0" />
+        <Setter Property="Height" Value="34" />
+        <Setter Property="MinWidth" Value="84" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource PearlFocusVisualStyle}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ComboBox}">
+                    <Grid>
+                        <ToggleButton x:Name="Toggle"
+                                      Style="{StaticResource PearlComboToggleButtonStyle}"
+                                      Background="{TemplateBinding Background}"
+                                      BorderBrush="{TemplateBinding BorderBrush}"
+                                      BorderThickness="{TemplateBinding BorderThickness}"
+                                      Padding="{TemplateBinding Padding}"
+                                      IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="16" />
+                                </Grid.ColumnDefinitions>
+                                <ContentPresenter Content="{TemplateBinding SelectionBoxItem}"
+                                                  ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                                  ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"
+                                                  VerticalAlignment="Center"
+                                                  TextElement.Foreground="{TemplateBinding Foreground}" />
+                                <desktop:PearlIcon Grid.Column="1"
+                                                   Kind="CaretDown"
+                                                   Size="16"
+                                                   Foreground="{DynamicResource PearlIconBrush}"
+                                                   VerticalAlignment="Center" />
+                            </Grid>
+                        </ToggleButton>
+                        <Popup IsOpen="{TemplateBinding IsDropDownOpen}"
+                               Placement="Bottom"
+                               AllowsTransparency="True"
+                               Focusable="False"
+                               PopupAnimation="Fade">
+                            <!-- At least the box's width; wider when its items ask for it (the Source list's name and date,
+                                 up to their own MaxWidth), never scrolling sideways (T56). -->
+                            <Border MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
+                                    Background="{DynamicResource SurfaceBrush}"
+                                    BorderBrush="{DynamicResource GlassBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="12"
+                                    Padding="4"
+                                    Margin="0,4,0,0">
+                                <ScrollViewer MaxHeight="240" HorizontalScrollBarVisibility="Disabled">
+                                    <ItemsPresenter />
+                                </ScrollViewer>
+                            </Border>
+                        </Popup>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- A row of a drop-down list (T14c): the item's text, a soft fill under the mouse, the chosen one in the accent's
+         chip colours. -->
+    <Style TargetType="{x:Type ComboBoxItem}">
+        <Setter Property="Foreground" Value="{DynamicResource HighTextBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Padding" Value="10,6" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ComboBoxItem}">
+                    <Border x:Name="Row"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="8"
+                            Padding="{TemplateBinding Padding}"
+                            SnapsToDevicePixels="True">
+                        <ContentPresenter TextElement.Foreground="{TemplateBinding Foreground}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource PearlMenuItemHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource PearlFilterChipSelectedBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource PearlFilterChipSelectedTextBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="PearlScrollBarButtonStyle" TargetType="{x:Type RepeatButton}">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type RepeatButton}">
+                    <Border Background="Transparent" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="PearlScrollBarThumbStyle" TargetType="{x:Type Thumb}">
+        <Setter Property="Background" Value="{DynamicResource PearlScrollBarThumbBrush}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Thumb}">
+                    <Border x:Name="ThumbRoot"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="5" />
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="ThumbRoot" Property="Background" Value="{DynamicResource PearlScrollBarThumbHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsDragging" Value="True">
+                            <Setter TargetName="ThumbRoot" Property="Background" Value="{DynamicResource PearlScrollBarThumbDraggingBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <ControlTemplate x:Key="PearlVerticalScrollBarTemplate" TargetType="{x:Type ScrollBar}">
+        <Grid Background="Transparent"
+              Width="{TemplateBinding Width}">
+            <Track x:Name="PART_Track"
+                   IsDirectionReversed="True">
+                <Track.DecreaseRepeatButton>
+                    <RepeatButton Command="{x:Static ScrollBar.PageUpCommand}"
+                                  Style="{StaticResource PearlScrollBarButtonStyle}" />
+                </Track.DecreaseRepeatButton>
+                <Track.Thumb>
+                    <Thumb Style="{StaticResource PearlScrollBarThumbStyle}" />
+                </Track.Thumb>
+                <Track.IncreaseRepeatButton>
+                    <RepeatButton Command="{x:Static ScrollBar.PageDownCommand}"
+                                  Style="{StaticResource PearlScrollBarButtonStyle}" />
+                </Track.IncreaseRepeatButton>
+            </Track>
+        </Grid>
+    </ControlTemplate>
+
+    <ControlTemplate x:Key="PearlHorizontalScrollBarTemplate" TargetType="{x:Type ScrollBar}">
+        <Grid Background="Transparent"
+              Height="{TemplateBinding Height}">
+            <Track x:Name="PART_Track">
+                <Track.DecreaseRepeatButton>
+                    <RepeatButton Command="{x:Static ScrollBar.PageLeftCommand}"
+                                  Style="{StaticResource PearlScrollBarButtonStyle}" />
+                </Track.DecreaseRepeatButton>
+                <Track.Thumb>
+                    <Thumb Style="{StaticResource PearlScrollBarThumbStyle}" />
+                </Track.Thumb>
+                <Track.IncreaseRepeatButton>
+                    <RepeatButton Command="{x:Static ScrollBar.PageRightCommand}"
+                                  Style="{StaticResource PearlScrollBarButtonStyle}" />
+                </Track.IncreaseRepeatButton>
+            </Track>
+        </Grid>
+    </ControlTemplate>
+
+    <!-- The year scrubber at the right of the photo grid (T25, "Pearl Pill"). No track line. At rest only a small quiet
+         capsule; awake (scrolling, the pointer at the edge, dragging) the accent capsule with a white rim, the year
+         labels with their dots (one OnRender element) and the glass bubble with the month, attached to the capsule's
+         left. The control animates only the layers' Opacity and the capsule's and bubble's RenderTransform. -->
+    <Style TargetType="{x:Type desktop:PearlYearScrubber}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type desktop:PearlYearScrubber}">
+                    <Grid Background="{TemplateBinding Background}">
+                        <Grid x:Name="PART_Content">
+                            <!-- While dragging (T37): two bands over the grid left of the scrubber, where the drag goes finer
+                                 (×¼ within 56-170 DIP, ×1/12 beyond); placed and sized by the control. -->
+                            <Canvas x:Name="PART_Zones" IsHitTestVisible="False" Visibility="Collapsed">
+                                <Grid x:Name="PART_FineZone" ClipToBounds="True">
+                                    <Border Background="{DynamicResource PearlScrubberZoneBrush}" />
+                                    <Line X1="0.5" X2="0.5" Y1="0" Y2="4000" Stroke="{DynamicResource PearlScrubberZoneLineBrush}" StrokeThickness="1" StrokeDashArray="3 3" />
+                                    <Border HorizontalAlignment="Left" VerticalAlignment="Center" Margin="8,0,0,0" Padding="8,5" CornerRadius="8"
+                                            Background="{DynamicResource PearlScrubberBubbleBrush}" BorderBrush="{DynamicResource PearlScrubberZoneLineBrush}" BorderThickness="1">
+                                        <TextBlock FontFamily="{StaticResource PearlFontFamily}" FontSize="{StaticResource PearlFontSizeCaption}" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource AccentBrush}" TextWrapping="NoWrap" Text="{x:Static loc:Strings.Theme_ScrubberFiner}" />
+                                    </Border>
+                                </Grid>
+                                <Grid x:Name="PART_FinestZone" ClipToBounds="True">
+                                    <Border Background="{DynamicResource PearlScrubberZoneBrush}" />
+                                    <Line X1="0.5" X2="0.5" Y1="0" Y2="4000" Stroke="{DynamicResource PearlScrubberZoneLineBrush}" StrokeThickness="1" StrokeDashArray="3 3" />
+                                    <Border HorizontalAlignment="Left" VerticalAlignment="Center" Margin="8,0,0,0" Padding="8,5" CornerRadius="8"
+                                            Background="{DynamicResource PearlScrubberBubbleBrush}" BorderBrush="{DynamicResource PearlScrubberZoneLineBrush}" BorderThickness="1">
+                                        <TextBlock FontFamily="{StaticResource PearlFontFamily}" FontSize="{StaticResource PearlFontSizeCaption}" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource AccentBrush}" TextWrapping="NoWrap" Text="{x:Static loc:Strings.Theme_ScrubberFinest}" />
+                                    </Border>
+                                </Grid>
+                            </Canvas>
+                            <desktop:PearlYearScrubberLabels x:Name="PART_Labels"
+                                                             IsHitTestVisible="False"
+                                                             LabelBrush="{DynamicResource MutedBrush}"
+                                                             ActiveBrush="{DynamicResource AccentBrush}"
+                                                             DotBrush="{DynamicResource PearlScrubberDotBrush}"
+                                                             FontFamily="{StaticResource PearlFontFamily}"
+                                                             FontSize="{StaticResource PearlFontSizeCaption}"
+                                                             Opacity="0" />
+                            <!-- The capsule and its bubble move together (one TranslateTransform set by the control). -->
+                            <Grid x:Name="PART_Thumb" Height="36" VerticalAlignment="Top" IsHitTestVisible="False">
+                                <Border x:Name="PART_RestPill"
+                                        Width="4"
+                                        Height="28"
+                                        CornerRadius="2"
+                                        Margin="0,0,7,0"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Center"
+                                        Background="{DynamicResource PearlScrubberRestBrush}" />
+                                <Border x:Name="PART_ActivePill"
+                                        Width="6"
+                                        Height="36"
+                                        CornerRadius="3"
+                                        Margin="0,0,6,0"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Center"
+                                        Background="{DynamicResource AccentBrush}"
+                                        BorderBrush="{DynamicResource PearlIconInverseBrush}"
+                                        BorderThickness="1"
+                                        Opacity="0" />
+                                <!-- A Canvas: the bubble reaches over the grid without being clipped by the narrow column. -->
+                                <Canvas HorizontalAlignment="Right" Width="22">
+                                    <Border x:Name="PART_Bubble"
+                                            Canvas.Right="22"
+                                            Canvas.Top="3"
+                                            Height="30"
+                                            Padding="12,0"
+                                            CornerRadius="15"
+                                            Background="{DynamicResource PearlScrubberBubbleBrush}"
+                                            BorderBrush="{DynamicResource GlassBorderBrush}"
+                                            BorderThickness="1"
+                                            Opacity="0">
+                                        <TextBlock x:Name="PART_BubbleText"
+                                                   Style="{StaticResource PearlUiStrongTextStyle}"
+                                                   Foreground="{DynamicResource HighTextBrush}"
+                                                   TextWrapping="NoWrap"
+                                                   Typography.NumeralAlignment="Tabular"
+                                                   VerticalAlignment="Center" />
+                                    </Border>
+                                </Canvas>
+                            </Grid>
+                        </Grid>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="{x:Type ScrollBar}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Width" Value="10" />
+        <Setter Property="MinWidth" Value="10" />
+        <Setter Property="Template" Value="{StaticResource PearlVerticalScrollBarTemplate}" />
+        <Style.Triggers>
+            <Trigger Property="Orientation" Value="Horizontal">
+                <Setter Property="Width" Value="Auto" />
+                <Setter Property="MinWidth" Value="0" />
+                <Setter Property="Height" Value="10" />
+                <Setter Property="MinHeight" Value="10" />
+                <Setter Property="Template" Value="{StaticResource PearlHorizontalScrollBarTemplate}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style TargetType="{x:Type CheckBox}">
+        <Setter Property="Foreground" Value="{DynamicResource HighTextBrush}" />
+    </Style>
+
+    <Style x:Key="PearlFilterCheckBoxStyle" TargetType="{x:Type CheckBox}">
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="Background" Value="{DynamicResource PearlFilterCheckBoxBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GlassBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="10,6" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type CheckBox}">
+                    <Border x:Name="Root"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="16"
+                            Padding="{TemplateBinding Padding}">
+                        <StackPanel Orientation="Horizontal">
+                            <Grid Width="16" Height="16" Margin="0,0,7,0" VerticalAlignment="Center">
+                                <Border x:Name="Indicator"
+                                        CornerRadius="8"
+                                        Background="{DynamicResource PearlFilterCheckBoxIndicatorBrush}"
+                                        BorderBrush="{DynamicResource PearlFilterCheckBoxIndicatorBorderBrush}"
+                                        BorderThickness="1" />
+                                <desktop:PearlIcon x:Name="CheckMark"
+                                                   Kind="Check"
+                                                   Size="16"
+                                                   Foreground="{DynamicResource PearlIconInverseBrush}"
+                                                   Visibility="Collapsed" />
+                            </Grid>
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlFilterCheckBoxCheckedBrush}" />
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource PearlFilterCheckBoxCheckedBorderBrush}" />
+                            <Setter TargetName="Indicator" Property="Background" Value="{DynamicResource AccentBrush}" />
+                            <Setter TargetName="CheckMark" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource PearlFilterCheckBoxHoverBorderBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="{x:Type DataGrid}">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="RowBackground" Value="{DynamicResource PearlDataGridRowBrush}" />
+        <Setter Property="AlternatingRowBackground" Value="{DynamicResource PearlDataGridAlternatingRowBrush}" />
+        <Setter Property="GridLinesVisibility" Value="None" />
+        <Setter Property="HeadersVisibility" Value="Column" />
+        <Setter Property="HorizontalGridLinesBrush" Value="Transparent" />
+        <Setter Property="VerticalGridLinesBrush" Value="Transparent" />
+        <Setter Property="ColumnHeaderHeight" Value="36" />
+        <Setter Property="RowHeight" Value="40" />
+        <Setter Property="AutoGenerateColumns" Value="False" />
+        <Setter Property="CanUserAddRows" Value="False" />
+        <Setter Property="IsReadOnly" Value="True" />
+        <Setter Property="BorderBrush" Value="{DynamicResource SoftBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+
+    <Style TargetType="{x:Type DataGridColumnHeader}">
+        <Setter Property="Background" Value="{DynamicResource PearlDataGridHeaderBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource SmokeSilverBrush}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Padding" Value="10,0" />
+        <Setter Property="BorderBrush" Value="{DynamicResource SoftBorderBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+    </Style>
+
+    <Style TargetType="{x:Type DataGridCell}">
+        <Setter Property="Padding" Value="10,0" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type DataGridCell}">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- Page shell: every page's content starts at the content area's left edge (no centring, no MaxWidth), and the
+         right-hand panel (photo details, import summaries, the Trash item) has this one width on every page. -->
+    <GridLength x:Key="PearlSidePanelWidth">308</GridLength>
+
+    <!-- Photo tile geometry (T31), the one source of a tile's radii: rings and the mat sit at the tile's edge (R), a
+         selected photo moves in by the mat's inset and keeps concentric corners (R - inset), the keyboard focus ring is
+         2 px wide with a 3 px gap outside the tile (R + 5). Square thumbnails use 0 everywhere. -->
+    <CornerRadius x:Key="PearlTileCornerRadius">13</CornerRadius>
+    <CornerRadius x:Key="PearlTileCompactCornerRadius">10</CornerRadius>
+    <Thickness x:Key="PearlTileMatInset">6</Thickness>
+    <Thickness x:Key="PearlTileCompactMatInset">4</Thickness>
+    <CornerRadius x:Key="PearlTileMatPhotoCornerRadius">7</CornerRadius>
+    <CornerRadius x:Key="PearlTileCompactMatPhotoCornerRadius">6</CornerRadius>
+    <CornerRadius x:Key="PearlTileFocusCornerRadius">18</CornerRadius>
+    <CornerRadius x:Key="PearlTileCompactFocusCornerRadius">15</CornerRadius>
+
+    <!-- PageHeader: the page's icon in a 40 px tile, the title, an optional element after the title, actions on the
+         right, and a muted subtitle under it all, starting at the page's left edge. -->
+    <Style TargetType="{x:Type desktop:PageHeader}">
+        <Setter Property="Margin" Value="0,0,0,20" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type desktop:PageHeader}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Border Width="40"
+                                Height="40"
+                                CornerRadius="12"
+                                Background="{DynamicResource PearlHeaderTileBrush}"
+                                BorderBrush="{DynamicResource PearlHeaderTileBorderBrush}"
+                                BorderThickness="1"
+                                VerticalAlignment="Center">
+                            <desktop:PearlIcon Kind="{TemplateBinding Icon}" Size="24" Foreground="{DynamicResource PearlIconBrush}" />
+                        </Border>
+                        <StackPanel Grid.Column="1"
+                                    Orientation="Horizontal"
+                                    VerticalAlignment="Center"
+                                    Margin="14,0,16,0">
+                            <TextBlock Style="{StaticResource PearlPageTitleStyle}"
+                                       Text="{TemplateBinding Title}"
+                                       TextTrimming="CharacterEllipsis"
+                                       MaxWidth="720"
+                                       VerticalAlignment="Center" />
+                            <ContentPresenter x:Name="TitleAccessoryPresenter"
+                                              Content="{TemplateBinding TitleAccessory}"
+                                              Margin="12,0,0,0"
+                                              VerticalAlignment="Center" />
+                        </StackPanel>
+                        <ContentPresenter Grid.Column="2"
+                                          Content="{TemplateBinding Actions}"
+                                          VerticalAlignment="Center" />
+                        <TextBlock x:Name="SubtitleText"
+                                   Grid.Row="1"
+                                   Grid.ColumnSpan="3"
+                                   Style="{StaticResource PearlBodyTextStyle}"
+                                   Text="{TemplateBinding Subtitle}"
+                                   Foreground="{DynamicResource MutedBrush}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,10,0,0" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Subtitle" Value="{x:Null}">
+                            <Setter TargetName="SubtitleText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Subtitle" Value="">
+                            <Setter TargetName="SubtitleText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <!-- T190: on a low window (1280 x 720) the page's line under its title gives its room to the page. -->
+                        <Trigger Property="desktop:PearlLayout.IsLowWindow" Value="True">
+                            <Setter TargetName="SubtitleText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="TitleAccessory" Value="{x:Null}">
+                            <Setter TargetName="TitleAccessoryPresenter" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- EmptyState: a 40 px duotone icon, a short title, one line, an optional pill button, centred in its space.
+         PearlEmptyStateCardStyle puts it on the light card used by page content. -->
+    <Style TargetType="{x:Type desktop:EmptyState}">
+        <Setter Property="Padding" Value="24,28" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type desktop:EmptyState}">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="14"
+                            Padding="{TemplateBinding Padding}">
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="440">
+                            <desktop:PearlIcon Kind="{TemplateBinding Icon}"
+                                               Variant="Duotone"
+                                               Size="40"
+                                               Foreground="{DynamicResource PearlIconBrush}"
+                                               HorizontalAlignment="Center" />
+                            <TextBlock Style="{StaticResource PearlCardTitleStyle}"
+                                       Text="{TemplateBinding Title}"
+                                       TextAlignment="Center"
+                                       TextWrapping="Wrap"
+                                       HorizontalAlignment="Center"
+                                       Margin="0,14,0,0" />
+                            <TextBlock x:Name="LineText"
+                                       Style="{StaticResource PearlBodyTextStyle}"
+                                       Text="{TemplateBinding Text}"
+                                       Foreground="{DynamicResource MutedBrush}"
+                                       TextAlignment="Center"
+                                       TextWrapping="Wrap"
+                                       HorizontalAlignment="Center"
+                                       Margin="0,6,0,0" />
+                            <Button x:Name="ActionButton"
+                                    Style="{StaticResource PearlPillPrimaryButtonStyle}"
+                                    Height="40"
+                                    MinWidth="168"
+                                    HorizontalAlignment="Center"
+                                    Margin="0,18,0,0"
+                                    Command="{TemplateBinding ActionCommand}"
+                                    CommandParameter="{TemplateBinding ActionCommandParameter}">
+                                <TextBlock Text="{TemplateBinding ActionText}" Margin="22,0" />
+                            </Button>
+                        </StackPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Text" Value="{x:Null}">
+                            <Setter TargetName="LineText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="ActionText" Value="{x:Null}">
+                            <Setter TargetName="ActionButton" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="ActionText" Value="">
+                            <Setter TargetName="ActionButton" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="PearlEmptyStateCardStyle" TargetType="{x:Type desktop:EmptyState}" BasedOn="{StaticResource {x:Type desktop:EmptyState}}">
+        <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource SoftBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="24,36" />
+    </Style>
+    <!-- A page scroller whose slim scrollbar sits over the right edge of its Padding instead of taking a column of its
+         own, so content inside and a bar pinned outside it (iPhone Import's action bar) keep the same columns whether
+         the scrollbar shows or not. Give it a right Padding of at least 14. -->
+    <Style x:Key="PearlOverlayScrollViewerStyle" TargetType="{x:Type ScrollViewer}">
+        <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ScrollViewer}">
+                    <Grid Background="{TemplateBinding Background}">
+                        <ScrollContentPresenter x:Name="PART_ScrollContentPresenter"
+                                                Margin="{TemplateBinding Padding}"
+                                                CanContentScroll="{TemplateBinding CanContentScroll}"
+                                                CanHorizontallyScroll="False"
+                                                CanVerticallyScroll="True" />
+                        <ScrollBar x:Name="PART_VerticalScrollBar"
+                                   HorizontalAlignment="Right"
+                                   Orientation="Vertical"
+                                   Cursor="Arrow"
+                                   Maximum="{TemplateBinding ScrollableHeight}"
+                                   Minimum="0"
+                                   Value="{Binding VerticalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                   ViewportSize="{TemplateBinding ViewportHeight}"
+                                   Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- A solid button for a page's one primary action: accent fill, white text. Give it a string (Content="Import"):
+         the text then follows the button's Foreground. The app-wide TextBlock style (PearlTypography) sets every
+         TextBlock's Foreground, which used to turn the white label of a filled button grey (2.1:1); the style below
+         reaches the TextBlock a string becomes. Content built of its own TextBlocks binds their Foreground to the
+         button's (implicit styles follow the logical tree, which does not pass through the template). -->
+    <Style x:Key="PearlAccentButtonStyle" TargetType="{x:Type Button}">
+        <Setter Property="Background" Value="{DynamicResource PearlAccentSolidBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource PearlOnAccentTextBrush}" />
+        <Setter Property="FontSize" Value="{StaticResource PearlFontSizeUi}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Height" Value="40" />
+        <Setter Property="MinWidth" Value="140" />
+        <Setter Property="Padding" Value="22,0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource PearlFocusVisualStyle}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border Background="{TemplateBinding Background}" CornerRadius="20" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          RecognizesAccessKey="True"
+                                          TextElement.Foreground="{TemplateBinding Foreground}">
+                            <ContentPresenter.Resources>
+                                <Style TargetType="{x:Type TextBlock}" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                    <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" />
+                                    <Setter Property="TextWrapping" Value="NoWrap" />
+                                </Style>
+                            </ContentPresenter.Resources>
+                        </ContentPresenter>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource PearlAccentSolidHoverBrush}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter Property="Background" Value="{DynamicResource PearlAccentSolidPressedBrush}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Background" Value="{DynamicResource PearlAccentSolidDisabledBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource PearlOnAccentDisabledTextBrush}" />
+                <Setter Property="Cursor" Value="Arrow" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- The same, for a destructive action (Delete Permanently). -->
+    <Style x:Key="PearlDangerSolidButtonStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource PearlAccentButtonStyle}">
+        <Setter Property="Background" Value="{DynamicResource PearlDangerSolidBrush}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource PearlDangerSolidHoverBrush}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter Property="Background" Value="{DynamicResource PearlDangerSolidPressedBrush}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.55" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- The folder illustration (not an icon, D15): the back of the folder and its front flap. -->
+    <DrawingImage x:Key="PearlFolderIllustration">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="{DynamicResource PearlFolderArtBackBrush}" Geometry="M1,4 L1,26 L37,26 L37,7 L17,7 L14,3 L3,3 Z">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="{DynamicResource PearlFolderArtBackStrokeBrush}" Thickness="0.45" LineJoin="Round" />
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="{DynamicResource PearlFolderArtFrontBrush}" Geometry="M1,11 L37,11 L35,26 L3,26 Z">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="{DynamicResource PearlFolderArtFrontStrokeBrush}" Thickness="0.45" LineJoin="Round" />
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- The iPhone illustration (not an icon): the phone of iPhone Import's showcase, as the former DeviceHero drew it
+         (T32b). In colour while an iPhone is connected; grey and faint when the control is disabled (no iPhone). -->
+    <Style x:Key="PearlPhoneIllustrationStyle" TargetType="{x:Type ContentControl}">
+        <Setter Property="Width" Value="76" />
+        <Setter Property="Height" Value="154" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ContentControl}">
+                    <Grid x:Name="Root">
+                        <Border CornerRadius="15" Background="{DynamicResource PearlPhoneArtShadowBrush}" Margin="3,6,3,0"
+                                Effect="{DynamicResource PearlPanelShadow}" />
+                        <Border CornerRadius="15"
+                                Background="{DynamicResource PearlPhoneArtFrameBrush}"
+                                BorderBrush="{DynamicResource PearlPhoneArtFrameStrokeBrush}"
+                                BorderThickness="1.5"
+                                Padding="4">
+                            <desktop:RoundedClipBorder CornerRadius="11">
+                                <Grid x:Name="Screen" Background="{DynamicResource PearlPhoneArtScreenBrush}">
+                                    <Ellipse x:Name="Glow"
+                                             Width="98"
+                                             Height="98"
+                                             Margin="-38,64,0,0"
+                                             HorizontalAlignment="Left"
+                                             VerticalAlignment="Top"
+                                             Opacity="0.85"
+                                             Fill="{DynamicResource PearlPhoneArtGlowBrush}" />
+                                    <Border Width="20" Height="6" CornerRadius="3" Background="{DynamicResource PearlPhoneArtNotchBrush}"
+                                            VerticalAlignment="Top" Margin="0,5,0,0" />
+                                </Grid>
+                            </desktop:RoundedClipBorder>
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Screen" Property="Background" Value="{DynamicResource PearlPhoneArtScreenOffBrush}" />
+                            <Setter TargetName="Glow" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="Root" Property="Opacity" Value="0.45" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Import pages (T32a): the main card, the action bar pinned under it, and its buttons (one primary, secondary ones). -->
+    <Style x:Key="PearlImportCardStyle" TargetType="{x:Type Border}">
+        <Setter Property="Background" Value="{DynamicResource PearlCardBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource PearlCardBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="Padding" Value="24,22" />
+    </Style>
+
+    <Style x:Key="PearlImportActionBarStyle" TargetType="{x:Type Border}">
+        <Setter Property="Background" Value="{DynamicResource PearlActionBarBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource PearlActionBarBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="Padding" Value="18,10,10,10" />
+        <Setter Property="Margin" Value="0,12,0,0" />
+    </Style>
+
+    <Style x:Key="PearlBarPrimaryButtonStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource PearlAccentButtonStyle}">
+        <Setter Property="MinWidth" Value="150" />
+    </Style>
+
+    <Style x:Key="PearlBarSecondaryButtonStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource PearlPillSecondaryButtonStyle}">
+        <Setter Property="Height" Value="40" />
+        <Setter Property="MinWidth" Value="120" />
+    </Style>
+
+    <!-- The main action beside toolbar buttons, at their 34 px height (Library health: Fix 2 issues, Restore latest backup…). -->
+    <Style x:Key="PearlToolbarPrimaryButtonStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource PearlAccentButtonStyle}">
+        <Setter Property="Height" Value="34" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="Padding" Value="16,0" />
+    </Style>
+
+    <!-- A figure of a result (an import's "1 200 Copied"): the number, then what it counts; a warning variant for failures. -->
+    <Style x:Key="PearlStatChipStyle" TargetType="{x:Type Border}">
+        <Setter Property="Background" Value="{DynamicResource PearlStatChipBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource PearlStatChipBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="14,8" />
+        <Setter Property="Margin" Value="0,0,10,0" />
+    </Style>
+
+    <Style x:Key="PearlWarningStatChipStyle" TargetType="{x:Type Border}" BasedOn="{StaticResource PearlStatChipStyle}">
+        <Setter Property="Background" Value="{DynamicResource PearlWarningChipBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource PearlWarningChipBorderBrush}" />
+    </Style>
+
+    <!-- A choice between ways of doing something (Add to Library / Copy into Pearl Library): a card with a radio mark;
+         the chosen card has the accent border and a light lilac fill. -->
+    <Style x:Key="PearlChoiceCardStyle" TargetType="{x:Type RadioButton}">
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource PearlFocusVisualStyle}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type RadioButton}">
+                    <Border x:Name="Card"
+                            Background="{DynamicResource PearlCardBrush}"
+                            BorderBrush="{DynamicResource SoftBorderBrush}"
+                            BorderThickness="1.5"
+                            CornerRadius="14"
+                            Padding="16,14">
+                        <DockPanel>
+                            <Grid Width="18" Height="18" DockPanel.Dock="Left" VerticalAlignment="Top" Margin="0,1,12,0">
+                                <Ellipse x:Name="Ring" Stroke="{DynamicResource PearlListCheckStrokeBrush}" StrokeThickness="1.5" />
+                                <Ellipse x:Name="Dot" Width="9" Height="9" Fill="{DynamicResource AccentBrush}" Visibility="Collapsed" />
+                            </Grid>
+                            <ContentPresenter />
+                        </DockPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource IridescentLilacBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                            <Setter TargetName="Card" Property="Background" Value="{DynamicResource PearlChoiceSelectedBrush}" />
+                            <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource AccentBrush}" />
+                            <Setter TargetName="Dot" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ImportPageLayout: header with "Import history →", an optional showcase (iPhone Import's device) over the main card
+         (both scroll when long), the action bar pinned below. -->
+    <Style TargetType="{x:Type desktop:ImportPageLayout}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type desktop:ImportPageLayout}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <desktop:PageHeader Icon="{TemplateBinding Icon}"
+                                            x:Name="Header"
+                                            Title="{TemplateBinding Title}"
+                                            Subtitle="{TemplateBinding Subtitle}">
+                            <desktop:PageHeader.Actions>
+                                <Button x:Name="HistoryLink"
+                                        Style="{StaticResource PearlLinkButtonStyle}"
+                                        Command="{TemplateBinding HistoryCommand}"
+                                        CommandParameter="{TemplateBinding HistoryCommandParameter}"
+                                        VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Style="{StaticResource PearlUiTextStyle}" Text="{x:Static loc:Strings.Nav_ImportHistory}" VerticalAlignment="Center" />
+                                        <desktop:PearlIcon Kind="ArrowRight" Size="16" Margin="6,0,0,0" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                            </desktop:PageHeader.Actions>
+                        </desktop:PageHeader>
+                        <!-- The card is as tall as its content; below it is the page, not an empty card. -->
+                        <ScrollViewer x:Name="CardScroller"
+                                      Grid.Row="1"
+                                      VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled"
+                                      Focusable="False">
+                            <!-- Rows: the showcase as tall as it is; the card under it, as tall as its content, or filling the
+                                 rest when the card is filled. -->
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+                                <!-- T155: with a filled card, the showcase (iPhone Import's red bar, help and iPhone line) takes at most
+                                     75 % of the page and scrolls inside it, so the list is never squeezed to nothing. T161: with the
+                                     red bar the help stays one line and the iPhone's line two, so at 1280 x 720 they fit without it. -->
+                                <ScrollViewer x:Name="ShowcaseScroller"
+                                              VerticalScrollBarVisibility="Disabled"
+                                              HorizontalScrollBarVisibility="Disabled"
+                                              Focusable="False">
+                                    <ContentPresenter Content="{TemplateBinding Showcase}" />
+                                </ScrollViewer>
+                                <Border x:Name="Card" Grid.Row="1" Style="{StaticResource PearlImportCardStyle}" VerticalAlignment="Top">
+                                    <ContentPresenter />
+                                </Border>
+                            </Grid>
+                        </ScrollViewer>
+                        <Border x:Name="ActionBar" Grid.Row="2" Style="{StaticResource PearlImportActionBarStyle}">
+                            <DockPanel>
+                                <ContentPresenter DockPanel.Dock="Right" Content="{TemplateBinding BarActions}" VerticalAlignment="Center" />
+                                <ContentPresenter Content="{TemplateBinding BarStatus}" VerticalAlignment="Center" Margin="0,0,20,0" />
+                            </DockPanel>
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsBarVisible" Value="False">
+                            <Setter TargetName="ActionBar" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <!-- A card with its own scrolling list fills the page (the list gets a height and virtualizes); it is
+                             solid, so a header pinned over the list hides what scrolls under it, and its edge is closer. -->
+                        <Trigger Property="IsCardFilled" Value="True">
+                            <Setter TargetName="CardScroller" Property="VerticalScrollBarVisibility" Value="Disabled" />
+                            <Setter TargetName="ShowcaseScroller" Property="VerticalScrollBarVisibility" Value="Auto" />
+                            <Setter TargetName="ShowcaseScroller" Property="MaxHeight"
+                                    Value="{Binding ActualHeight, ElementName=CardScroller, Converter={x:Static desktop:PearlFractionConverter.Instance}, ConverterParameter=0.75}" />
+                            <Setter TargetName="Card" Property="VerticalAlignment" Value="Stretch" />
+                            <Setter TargetName="Card" Property="Background" Value="{DynamicResource PearlPickerCardBrush}" />
+                            <Setter TargetName="Card" Property="Padding" Value="14,10,6,6" />
+                        </Trigger>
+                        <Trigger Property="IsHeaderVisible" Value="False">
+                            <Setter TargetName="Header" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="HistoryCommand" Value="{x:Null}">
+                            <Setter TargetName="HistoryLink" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="IsDropHighlighted" Value="True">
+                            <Setter TargetName="Card" Property="Background" Value="{DynamicResource PearlDropZoneActiveBrush}" />
+                            <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- PearlProgress: a rounded track, the pearl fill (scaled, never re-laid out) and the shimmer clipped to the fill. -->
+    <Style TargetType="{x:Type desktop:PearlProgress}">
+        <Setter Property="Height" Value="8" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type desktop:PearlProgress}">
+                    <Grid x:Name="PART_Root">
+                        <Border x:Name="PART_Track" Background="{DynamicResource PearlProgressTrackBrush}" />
+                        <Border x:Name="PART_Fill" Background="{DynamicResource PearlProgressFillBrush}" />
+                        <Canvas x:Name="PART_ShimmerHost" IsHitTestVisible="False">
+                            <Rectangle x:Name="PART_Shimmer"
+                                       Width="140"
+                                       Height="{Binding ActualHeight, RelativeSource={RelativeSource TemplatedParent}}"
+                                       Fill="{DynamicResource PearlProgressShimmerBrush}"
+                                       Visibility="Collapsed" />
+                        </Canvas>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <!-- Not known yet: nothing filled (it never looks done, T55); a segment of the fill travels along the track. -->
+                        <Trigger Property="IsIndeterminate" Value="True">
+                            <Setter TargetName="PART_Shimmer" Property="Fill" Value="{DynamicResource PearlProgressFillBrush}" />
+                            <Setter TargetName="PART_Shimmer" Property="Width" Value="110" />
+                        </Trigger>
+                        <!-- The work waits (T73d): the fill stays where it is, in the warning colour; with no figures yet the
+                             empty bar is in that colour too (T80). -->
+                        <Trigger Property="IsHeld" Value="True">
+                            <Setter TargetName="PART_Track" Property="Background" Value="{DynamicResource PearlWarningChipBorderBrush}" />
+                            <Setter TargetName="PART_Fill" Property="Background" Value="{DynamicResource PearlWarningTextBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Settings (T26): a section is groups of rows. A group is a card; a row is a title and a line of explanation on the
+         left, its control on the right, with a hairline between rows. -->
+    <Style x:Key="PearlSettingsGroupTitleStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource PearlUiStrongTextStyle}">
+        <Setter Property="Foreground" Value="{DynamicResource HighTextBrush}" />
+        <Setter Property="Margin" Value="2,4,0,8" />
+    </Style>
+
+    <Style x:Key="PearlSettingsGroupStyle" TargetType="{x:Type Border}">
+        <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource SoftBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Margin" Value="0,0,0,18" />
+    </Style>
+
+    <Style x:Key="PearlSettingsRowStyle" TargetType="{x:Type Border}">
+        <Setter Property="BorderBrush" Value="{DynamicResource SoftBorderBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="Padding" Value="16,12" />
+        <Setter Property="MinHeight" Value="62" />
+    </Style>
+
+    <Style x:Key="PearlSettingsLastRowStyle" TargetType="{x:Type Border}" BasedOn="{StaticResource PearlSettingsRowStyle}">
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+
+    <Style x:Key="PearlSettingsRowTitleStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource PearlUiStrongTextStyle}">
+        <Setter Property="Foreground" Value="{DynamicResource HighTextBrush}" />
+    </Style>
+
+    <Style x:Key="PearlSettingsRowCaptionStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource PearlCaptionTextStyle}">
+        <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Margin" Value="0,3,0,0" />
+    </Style>
+
+    <Style x:Key="PearlSettingsStatStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource PearlSectionTitleStyle}">
+        <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
+        <Setter Property="Foreground" Value="{DynamicResource HighTextBrush}" />
+        <Setter Property="Margin" Value="0,4,0,0" />
+    </Style>
+
+    <!-- One promise of the Privacy card. -->
+    <Style x:Key="PearlSettingsPromiseStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource PearlBodyTextStyle}">
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Margin" Value="0,0,0,10" />
+    </Style>
+
+    <Style x:Key="PearlSettingsTagStyle" TargetType="{x:Type Border}">
+        <Setter Property="Background" Value="{DynamicResource PearlFilterChipSelectedBrush}" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="9,3" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="PearlSettingsSegmentTrackStyle" TargetType="{x:Type Border}">
+        <Setter Property="Background" Value="{DynamicResource PearlSegmentTrackBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource PearlSegmentTrackBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="18" />
+        <Setter Property="Padding" Value="3" />
+    </Style>
+
+    <!-- A problem or a result on the Settings page (the window has no status bar). -->
+    <Style x:Key="PearlSettingsNoticeStyle" TargetType="{x:Type Border}">
+        <Setter Property="Background" Value="{DynamicResource PearlFilterChipBrush}" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="12,8" />
+        <Setter Property="Margin" Value="0,0,0,14" />
+    </Style>
+
+    <!-- "Saved", beside a setting for a moment after it was written to the settings file. -->
+    <Style x:Key="PearlSavedNoticeStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource PearlCaptionStrongTextStyle}">
+        <Setter Property="Text" Value="{x:Static loc:Strings.Common_Saved}" />
+        <Setter Property="Foreground" Value="{DynamicResource PearlSuccessTextBrush}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="0,0,12,0" />
+    </Style>
+
+    <!-- A quick link of the Settings side column: its icon (Tag), its name, a caret. -->
+    <Style x:Key="PearlQuickLinkButtonStyle" TargetType="{x:Type Button}">
+        <Setter Property="Height" Value="34" />
+        <Setter Property="Margin" Value="0,0,0,2" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource PearlFocusVisualStyle}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border x:Name="Root" Background="Transparent" CornerRadius="8" Padding="4,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="28" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <desktop:PearlIcon Kind="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Size="16" Foreground="{DynamicResource PearlIconBrush}" HorizontalAlignment="Left" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Style="{StaticResource PearlUiTextStyle}" Text="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center" />
+                            <desktop:PearlIcon Grid.Column="2" Kind="CaretRight" Size="16" Foreground="{DynamicResource PearlIconBrush}" VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlFilterChipHoverBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Library Health (T27). The status card takes the state's colour: green and calm when healthy, amber when something
+         needs a look, red for a problem, neutral before the first check, the accent while checking. -->
+    <Style x:Key="PearlHealthStatusCardStyle" TargetType="{x:Type Border}">
+        <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource SoftBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="Padding" Value="20,18" />
+        <Setter Property="Margin" Value="0,0,0,12" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsHealthNeedsAttention}" Value="True">
+                <Setter Property="BorderBrush" Value="{DynamicResource PearlWarningChipBorderBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsHealthProblem}" Value="True">
+                <Setter Property="BorderBrush" Value="{DynamicResource PearlDangerChipBorderBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsHealthHealthy}" Value="True">
+                <Setter Property="BorderBrush" Value="{DynamicResource PearlSuccessBorderBrush}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="PearlHealthStatusHaloStyle" TargetType="{x:Type Ellipse}">
+        <Setter Property="Fill" Value="{DynamicResource PearlNeutralChipBrush}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsHealthHealthy}" Value="True">
+                <Setter Property="Fill" Value="{DynamicResource PearlSuccessChipBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsHealthNeedsAttention}" Value="True">
+                <Setter Property="Fill" Value="{DynamicResource PearlWarningChipBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsHealthProblem}" Value="True">
+                <Setter Property="Fill" Value="{DynamicResource PearlDangerChipBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsHealthChecking}" Value="True">
+                <Setter Property="Fill" Value="{DynamicResource PearlChoiceSelectedBrush}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="PearlHealthStatusIconStyle" TargetType="{x:Type desktop:PearlIcon}">
+        <Setter Property="Kind" Value="Clock" />
+        <Setter Property="Size" Value="24" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{DynamicResource PearlNeutralTextBrush}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsHealthHealthy}" Value="True">
+                <Setter Property="Kind" Value="CheckCircle" />
+                <Setter Property="Foreground" Value="{DynamicResource PearlSuccessTextBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsHealthNeedsAttention}" Value="True">
+                <Setter Property="Kind" Value="Warning" />
+                <Setter Property="Foreground" Value="{DynamicResource PearlWarningTextBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsHealthProblem}" Value="True">
+                <Setter Property="Kind" Value="Warning" />
+                <Setter Property="Foreground" Value="{DynamicResource PearlDangerTextBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsHealthChecking}" Value="True">
+                <Setter Property="Visibility" Value="Hidden" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Checking…: a quarter ring (one dash of a circle) turning quietly inside the status halo. -->
+    <Style x:Key="PearlHealthSpinnerStyle" TargetType="{x:Type Ellipse}">
+        <Setter Property="Width" Value="24" />
+        <Setter Property="Height" Value="24" />
+        <Setter Property="Stroke" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="StrokeThickness" Value="2.5" />
+        <Setter Property="StrokeDashCap" Value="Round" />
+        <Setter Property="StrokeDashArray" Value="6.5 100" />
+        <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
+        <Setter Property="RenderTransform">
+            <Setter.Value>
+                <RotateTransform />
+            </Setter.Value>
+        </Setter>
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Style.Triggers>
+            <!-- T108: turns only while it is on screen. Started on Loaded it turned for good, also collapsed on a page
+                 nobody looks at, and kept the window drawing a frame 60 times a second. -->
+            <Trigger Property="IsVisible" Value="True">
+                <Trigger.EnterActions>
+                    <BeginStoryboard x:Name="Turning">
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
+                                             From="0" To="360" Duration="0:0:1.1" RepeatBehavior="Forever" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <StopStoryboard BeginStoryboardName="Turning" />
+                </Trigger.ExitActions>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="PearlHealthCardStyle" TargetType="{x:Type Border}">
+        <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource SoftBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="Padding" Value="18,16" />
+        <Setter Property="Margin" Value="6,0" />
+    </Style>
+
+    <!-- A Library health card (T53): as tall as its words, and amber at the edge when its row is (Tag = true). -->
+    <Style x:Key="PearlHealthCardAttentionStyle" TargetType="{x:Type Border}" BasedOn="{StaticResource PearlHealthCardStyle}">
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
+                <Setter Property="BorderBrush" Value="{DynamicResource PearlWarningChipBorderBrush}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="PearlHealthCardTitleStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource PearlUiStrongTextStyle}">
+        <Setter Property="FontSize" Value="{StaticResource PearlFontSizeCardTitle}" />
+        <Setter Property="Foreground" Value="{DynamicResource HighTextBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style x:Key="PearlHealthProgressStyle" TargetType="{x:Type ProgressBar}">
+        <Setter Property="Height" Value="6" />
+        <Setter Property="Margin" Value="0,10,0,2" />
+        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="Background" Value="{DynamicResource PearlFilterChipBrush}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ProgressBar}">
+                    <Grid>
+                        <Border x:Name="PART_Track" Background="{TemplateBinding Background}" CornerRadius="3" />
+                        <Border x:Name="PART_Indicator" Background="{TemplateBinding Foreground}" CornerRadius="3" HorizontalAlignment="Left" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- One check of "All checks": a row that opens its details. -->
+    <Style x:Key="PearlHealthCheckRowStyle" TargetType="{x:Type ToggleButton}">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource PearlFocusVisualStyle}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ToggleButton}">
+                    <Border x:Name="Root" Background="Transparent" Padding="16,12">
+                        <ContentPresenter />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlFilterChipHoverBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- A check's status as a dot (the row's Status text). -->
+    <Style x:Key="PearlHealthDotStyle" TargetType="{x:Type Ellipse}">
+        <Setter Property="Width" Value="10" />
+        <Setter Property="Height" Value="10" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Fill" Value="{DynamicResource PearlNeutralTextBrush}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Status}" Value="Healthy">
+                <Setter Property="Fill" Value="{DynamicResource PearlSuccessTextBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Status}" Value="Working">
+                <Setter Property="Fill" Value="{DynamicResource AccentBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Status}" Value="Needs attention">
+                <Setter Property="Fill" Value="{DynamicResource PearlWarningTextBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Status}" Value="Problem">
+                <Setter Property="Fill" Value="{DynamicResource PearlDangerTextBrush}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- The sidebar's Library Health dot: only when something needs the person; amber, red for a problem. -->
+    <Style x:Key="PearlHealthNavDotStyle" TargetType="{x:Type Ellipse}">
+        <Setter Property="Width" Value="8" />
+        <Setter Property="Height" Value="8" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Fill" Value="{DynamicResource PearlWarningTextBrush}" />
+        <Setter Property="Visibility" Value="Collapsed" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsLibraryHealthAlert}" Value="True">
+                <Setter Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsHealthProblem}" Value="True">
+                <Setter Property="Fill" Value="{DynamicResource PearlDangerTextBrush}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- For support: folded by default, a caret and a line of what is inside. -->
+    <Style x:Key="PearlHealthSupportExpanderStyle" TargetType="{x:Type Expander}">
+        <Setter Property="Margin" Value="0,6,0,0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Expander}">
+                    <StackPanel>
+                        <ToggleButton x:Name="Header" IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                                      Style="{StaticResource PearlHealthCheckRowStyle}" HorizontalAlignment="Left">
+                            <StackPanel Orientation="Horizontal">
+                                <desktop:PearlIcon x:Name="Caret" Kind="CaretRight" Size="16" Foreground="{DynamicResource PearlIconBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource PearlUiStrongTextStyle}" Text="{x:Static loc:Strings.Theme_ForSupport}" Foreground="{DynamicResource HighTextBrush}" />
+                                    <TextBlock Style="{StaticResource PearlCaptionTextStyle}" Text="{x:Static loc:Strings.Theme_ForSupportCaption}" TextWrapping="Wrap"
+                                               Foreground="{DynamicResource MutedBrush}" Margin="0,2,0,0" />
+                                </StackPanel>
+                            </StackPanel>
+                        </ToggleButton>
+                        <ContentPresenter x:Name="Content" Visibility="Collapsed" />
+                    </StackPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsExpanded" Value="True">
+                            <Setter TargetName="Content" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="Caret" Property="Kind" Value="CaretDown" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Menus and tooltips (T14a, T17): one look from the theme's keys, for every ContextMenu, MenuItem and ToolTip of the
+         app. A menu item's header takes the item's own Foreground (the app-wide TextBlock style would paint every header
+         in TextBrush, and a red item such as Trash would not be red). -->
+    <Style x:Key="PearlContextMenuStyle" TargetType="{x:Type ContextMenu}">
+        <Setter Property="Background" Value="{DynamicResource PearlMenuBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GlassBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="5" />
+        <Setter Property="FontFamily" Value="{StaticResource PearlFontFamily}" />
+        <!-- Pearl's own panel (T14c): WPF's template draws a light system icon column at the left, wrong at night. -->
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ContextMenu}">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="10"
+                            Padding="{TemplateBinding Padding}"
+                            SnapsToDevicePixels="True">
+                        <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="{x:Type ContextMenu}" BasedOn="{StaticResource PearlContextMenuStyle}" />
+
+    <!-- The line between groups of menu items. -->
+    <Style x:Key="{x:Static MenuItem.SeparatorStyleKey}" TargetType="{x:Type Separator}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Separator}">
+                    <Border Height="1" Margin="8,5" Background="{DynamicResource PearlMenuSeparatorBrush}" SnapsToDevicePixels="True" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="PearlMenuItemStyle" TargetType="{x:Type MenuItem}">
+        <Setter Property="Padding" Value="12,7" />
+        <Setter Property="Foreground" Value="{DynamicResource HighTextBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
+        <!-- A text header in the menu's colours; a header that is already drawn (an icon with its text, "Support the
+             author") as it is (T185: a text template showed it as "System.Windows.Controls.StackPanel"). -->
+        <Setter Property="HeaderTemplateSelector">
+            <Setter.Value>
+                <desktop:MenuHeaderTemplateSelector>
+                    <desktop:MenuHeaderTemplateSelector.TextTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=MenuItem}}" />
+                        </DataTemplate>
+                    </desktop:MenuHeaderTemplateSelector.TextTemplate>
+                </desktop:MenuHeaderTemplateSelector>
+            </Setter.Value>
+        </Setter>
+        <!-- A row of the menu (Pearl's menus have no submenus or shortcuts): the header, a soft fill under the mouse or the
+             keyboard. -->
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type MenuItem}">
+                    <Border x:Name="Row"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="6"
+                            Padding="{TemplateBinding Padding}"
+                            SnapsToDevicePixels="True">
+                        <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" />
+
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource PearlMenuItemHoverBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style TargetType="{x:Type MenuItem}" BasedOn="{StaticResource PearlMenuItemStyle}" />
+
+    <!-- A menu item that removes or deletes (Trash, Delete Album): red. -->
+    <Style x:Key="PearlDangerMenuItemStyle" TargetType="{x:Type MenuItem}" BasedOn="{StaticResource PearlMenuItemStyle}">
+        <Setter Property="Foreground" Value="{DynamicResource PearlDangerTextBrush}" />
+    </Style>
+
+    <Style TargetType="{x:Type ToolTip}">
+        <Setter Property="Background" Value="{DynamicResource PearlMenuBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GlassBorderBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="FontFamily" Value="{StaticResource PearlFontFamily}" />
+        <Setter Property="FontSize" Value="{StaticResource PearlFontSizeCaption}" />
+        <Setter Property="Padding" Value="8,5" />
+    </Style>
+    <!-- The video player's controls (T54; the quick viewer's too, T57b): white on the dark gradient over the video, in both themes. -->
+    <Style x:Key="PearlVideoBigPlayButtonStyle" TargetType="{x:Type Button}">
+        <Setter Property="Width" Value="72" />
+        <Setter Property="Height" Value="72" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Grid>
+                        <Ellipse x:Name="Disc" Fill="{DynamicResource PearlVideoBigPlayBrush}" Effect="{DynamicResource PearlSoftShadow}" />
+                        <desktop:PearlIcon Kind="Play" Variant="Fill" Size="24" Foreground="{DynamicResource PearlVideoBigPlayGlyphBrush}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" Margin="4,0,0,0" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Disc" Property="Fill" Value="{DynamicResource PearlVideoBigPlayHoverBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="PearlVideoControlButtonStyle" TargetType="{x:Type Button}">
+        <Setter Property="Width" Value="32" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border x:Name="Root" Background="Transparent" CornerRadius="8">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlVideoControlHoverBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- A thin bar with the played part in accent and a round thumb (seek and volume). -->
+    <Style x:Key="PearlVideoSliderStyle" TargetType="{x:Type Slider}">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Height" Value="20" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Slider}">
+                    <Grid VerticalAlignment="Center">
+                        <Border Height="4" CornerRadius="2" Background="{DynamicResource PearlVideoTrackBrush}" />
+                        <Track x:Name="PART_Track">
+                            <Track.DecreaseRepeatButton>
+                                <RepeatButton Command="Slider.DecreaseLarge" Focusable="False">
+                                    <RepeatButton.Template>
+                                        <ControlTemplate TargetType="{x:Type RepeatButton}">
+                                            <Border Height="4" CornerRadius="2" Background="{DynamicResource AccentBrush}" />
+                                        </ControlTemplate>
+                                    </RepeatButton.Template>
+                                </RepeatButton>
+                            </Track.DecreaseRepeatButton>
+                            <Track.IncreaseRepeatButton>
+                                <RepeatButton Command="Slider.IncreaseLarge" Focusable="False">
+                                    <RepeatButton.Template>
+                                        <ControlTemplate TargetType="{x:Type RepeatButton}">
+                                            <Border Background="Transparent" />
+                                        </ControlTemplate>
+                                    </RepeatButton.Template>
+                                </RepeatButton>
+                            </Track.IncreaseRepeatButton>
+                            <Track.Thumb>
+                                <Thumb Width="12" Height="12">
+                                    <Thumb.Template>
+                                        <ControlTemplate TargetType="{x:Type Thumb}">
+                                            <Ellipse Fill="{DynamicResource PearlVideoControlsTextBrush}" />
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                            </Track.Thumb>
+                        </Track>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

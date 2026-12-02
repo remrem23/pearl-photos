@@ -1,0 +1,223 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline'; worker-src blob:; connect-src 'self' blob: data:; img-src 'self' blob: data:">
+<title>Pearl Photos: Places</title>
+<link rel="stylesheet" href="lib/maplibre-gl.css">
+<style>
+  /* T199 (D54): the "Places" map inside Pearl. Everything comes from Pearl itself (PlacesMapServer): no internet. */
+  html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; font-family: "Segoe UI", sans-serif; }
+  #map { position: absolute; inset: 0; }
+  /* T201: "N photos without a place · Show" on the map, bottom left (the credit stays bottom right). */
+  #chip { position: absolute; left: 10px; bottom: 10px; z-index: 2; display: none; align-items: center; gap: 10px; border-radius: 999px;
+          padding: 5px 6px 5px 12px; font: 12.5px/18px "Segoe UI", sans-serif; background: rgba(255,255,255,.93); color: #34405D;
+          border: 1px solid rgba(217,222,236,.75); box-shadow: 0 2px 8px rgba(20,20,40,.12); }
+  #chip.on { display: inline-flex; }
+  #chip button { border: 0; background: transparent; color: #7359D9; font: 600 12.5px/18px "Segoe UI", sans-serif; cursor: pointer; padding: 0 6px; border-radius: 999px; }
+  #chip button:focus-visible { outline: 2px solid #7359D9; outline-offset: 1px; }
+  body.dark #chip { background: rgba(29,27,40,.92); color: #E3DFEC; border-color: rgba(230,223,255,.12); }
+  body.dark #chip button { color: #A391FF; }
+  /* © OpenStreetMap: always shown, in the corner, readable in both themes (OSMF attribution guidelines). */
+  .maplibregl-ctrl-attrib { font: 12px "Segoe UI", sans-serif; }
+  body.dark .maplibregl-ctrl-attrib { background: #11161bcc; color: #c5d0da; }
+  body.dark .maplibregl-ctrl-attrib a { color: #c5d0da; }
+  body.dark .maplibregl-ctrl-group { background: #26303a; }
+  body.dark .maplibregl-ctrl-group button + button { border-top-color: #3a434d; }
+  body.dark .maplibregl-ctrl-group .maplibregl-ctrl-icon { filter: invert(1) brightness(1.6); }
+</style>
+</head>
+<body>
+<div id="chip"><span id="chipText"></span><button id="chipShow" type="button"></button></div>
+<div id="map"></div>
+<script src="lib/maplibre-gl.js"></script>
+<script src="lib/pmtiles.js"></script>
+<script>
+"use strict";
+// Pearl gives the language, the theme and the words of the page (Strings.resx) in the address.
+const P = new URLSearchParams(location.search);
+const LANG = P.get('lang') === 'ru' ? 'ru' : 'en';
+// T201: the circles' numbers as Pearl writes them (D50): "18 тыс." / "18K"; "{0}" is the number.
+const WORDS = { thousands: P.get('k') || '{0}K', millions: P.get('m') || '{0}M' };
+let theme = P.get('theme') === 'dark' ? 'dark' : 'light', proj = P.get('proj') === 'globe' ? 'globe' : 'mercator';
+const MAP_FILE = location.origin + '/world-z7.pmtiles';
+const host = window.chrome && window.chrome.webview, send = o => host && host.postMessage(o), marks = {};
+const mark = name => { marks[name] = Math.round(performance.now()); send({ kind: 'mark', name, at: marks[name] }); };
+window.addEventListener('error', e => send({ kind: 'error', message: String(e.message) }));
+window.addEventListener('unhandledrejection', e => send({ kind: 'error', message: String(e.reason && e.reason.message || e.reason) }));
+
+maplibregl.addProtocol('pmtiles', new pmtiles.Protocol().tile);
+const C = {
+  // T201: the circles in Pearl's own violet (its accent #7359D9, dark #A391FF): more photos, larger and deeper.
+  light: { water: '#a8cfe8', land: '#f3f0e8', border: '#8a7f9a', region: '#b9b2c4', road: '#e2b96f', road2: '#ffffff', text: '#33404d', halo: '#ffffff', waterText: '#4d7ea8', dot: '#7359D9', dotStroke: '#ffffff', cl1: '#9A84EC', cl2: '#7359D9', cl3: '#5639BF', focus: '#7359D9' },
+  dark:  { water: '#0e1b28', land: '#262e37', border: '#8e86a8', region: '#4a4658', road: '#6b5a3a', road2: '#3a434d', text: '#c5d0da', halo: '#11161b', waterText: '#5c8fb8', dot: '#A391FF', dotStroke: '#11161b', cl1: '#8E79F0', cl2: '#7359D9', cl3: '#5A40C8', focus: '#A391FF' }
+};
+const nameExpr = () => LANG === 'ru' ? ['coalesce', ['get', 'name:ru'], ['get', 'name:en'], ['get', 'name']] : ['coalesce', ['get', 'name:en'], ['get', 'name']];
+const POINTS = location.origin + '/points.geojson';
+let focusData = { type: 'FeatureCollection', features: [] };
+// The number of a circle in Pearl's language: 950, "1,2 тыс." / "1.2K", "18 тыс." / "18K", "1,2 млн" / "1.2M".
+function countText() {
+  const n = ['get', 'point_count'], loc = { locale: LANG === 'ru' ? 'ru-RU' : 'en-US' };
+  const words = (template, value) => { const [before, after] = template.split('{0}'); return ['concat', before || '', value, after || '']; };
+  const num = (value, digits) => ['number-format', value, { ...loc, 'max-fraction-digits': digits }];
+  return ['case',
+    ['>=', n, 1000000], words(WORDS.millions, num(['/', ['round', ['/', n, 100000]], 10], 1)),
+    ['>=', n, 10000], words(WORDS.thousands, num(['round', ['/', n, 1000]], 0)),
+    ['>=', n, 1000], words(WORDS.thousands, num(['/', ['round', ['/', n, 100]], 10], 1)),
+    num(n, 0)];
+}
+// T203: the detailed maps of the countries downloaded (their list from Pearl; each map read in pieces like the world's).
+function readCountries() {
+  try { const x = new XMLHttpRequest(); x.open('GET', location.origin + '/maps/index.json', false); x.send(); return x.status === 200 ? JSON.parse(x.responseText) : []; }
+  catch (e) { send({ kind: 'error', message: 'countries: ' + e }); return []; }
+}
+let countries = readCountries();
+// Drawn over the world map from zoom 6 where the country's file has tiles (its own land, roads and names, with the
+// streets, villages and neighbourhoods); elsewhere the world map shows as before.
+function countryLayers(id) {
+  const c = C[theme], font = ['Noto Sans Regular'], src = 'c_' + id, poly = ['==', ['geometry-type'], 'Polygon'], line = ['==', ['geometry-type'], 'LineString'];
+  const L = (name, type, layer, rest) => ({ ...rest, id: id + '-' + name, type, source: src, 'source-layer': layer, minzoom: Math.max(6, rest.minzoom || 0) });
+  const road = (from, to, at) => ['interpolate', ['exponential', 1.6], ['zoom'], at, from, 16, to];
+  return [
+    L('earth', 'fill', 'earth', { filter: poly, paint: { 'fill-color': c.land } }),
+    L('water', 'fill', 'water', { filter: poly, paint: { 'fill-color': c.water } }),
+    L('river', 'line', 'water', { filter: line, minzoom: 9, paint: { 'line-color': c.water, 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 0.5, 15, 2.5] } }),
+    L('road-minor', 'line', 'roads', { filter: ['==', ['get', 'kind'], 'minor_road'], minzoom: 12, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': c.road2, 'line-width': road(0.4, 7, 12) } }),
+    L('road-medium', 'line', 'roads', { filter: ['==', ['get', 'kind'], 'medium_road'], minzoom: 10, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': c.road2, 'line-width': road(0.4, 9, 10) } }),
+    L('road-major', 'line', 'roads', { filter: ['==', ['get', 'kind'], 'major_road'], minzoom: 7, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': c.road2, 'line-width': road(0.3, 11, 7) } }),
+    L('road-highway', 'line', 'roads', { filter: ['==', ['get', 'kind'], 'highway'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': c.road, 'line-width': road(0.8, 12, 6) } }),
+    L('region', 'line', 'boundaries', { filter: ['==', ['get', 'kind'], 'region'], paint: { 'line-color': c.region, 'line-width': 0.8, 'line-dasharray': [3, 2] } }),
+    L('country', 'line', 'boundaries', { filter: ['==', ['get', 'kind'], 'country'], paint: { 'line-color': c.border, 'line-width': 1.4 } }),
+    L('water-label', 'symbol', 'water', { filter: ['all', ['==', ['geometry-type'], 'Point'], ['has', 'name']], layout: { 'text-field': nameExpr(), 'text-font': font, 'text-size': 12, 'text-letter-spacing': 0.1, 'text-max-width': 7 }, paint: { 'text-color': c.waterText, 'text-halo-color': c.water, 'text-halo-width': 1 } }),
+    L('place-neighbourhood', 'symbol', 'places', { filter: ['==', ['get', 'kind'], 'neighbourhood'], minzoom: 12, layout: { 'text-field': nameExpr(), 'text-font': font, 'text-size': 11, 'text-transform': 'uppercase', 'text-letter-spacing': 0.08, 'text-max-width': 7, 'text-padding': 6 }, paint: { 'text-color': c.region, 'text-halo-color': c.halo, 'text-halo-width': 1.2 } }),
+    L('place-locality', 'symbol', 'places', { filter: ['==', ['get', 'kind'], 'locality'], layout: { 'text-field': nameExpr(), 'text-font': font, 'symbol-sort-key': ['get', 'sort_key'], 'text-padding': 4,
+      'text-size': ['interpolate', ['linear'], ['zoom'], 6, ['match', ['get', 'kind_detail'], 'city', 13, 'town', 11, 9], 10, ['match', ['get', 'kind_detail'], 'city', 17, 'town', 14, 12], 14, ['match', ['get', 'kind_detail'], 'city', 21, 'town', 17, 14]] }, paint: { 'text-color': c.text, 'text-halo-color': c.halo, 'text-halo-width': 1.3 } }),
+    L('place-region', 'symbol', 'places', { filter: ['==', ['get', 'kind'], 'region'], maxzoom: 9, layout: { 'text-field': nameExpr(), 'text-font': font, 'text-size': 11, 'text-transform': 'uppercase', 'text-letter-spacing': 0.12, 'text-max-width': 7 }, paint: { 'text-color': c.region, 'text-halo-color': c.halo, 'text-halo-width': 1 } })
+  ];
+}
+function style() {
+  const c = C[theme], font = ['Noto Sans Regular'], L = (id, type, layer, rest) => ({ id, type, source: 'base', 'source-layer': layer, ...rest });
+  return { version: 8, glyphs: location.origin + '/lib/fonts/{fontstack}/{range}.pbf',
+    sources: {
+      base: { type: 'vector', url: 'pmtiles://' + MAP_FILE, attribution: '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>' },
+      photos: { type: 'geojson', data: POINTS, cluster: true, clusterRadius: 50, clusterMaxZoom: 14 },
+      focus: { type: 'geojson', data: focusData },
+      ...Object.fromEntries(countries.map(k => ['c_' + k.id, { type: 'vector', url: 'pmtiles://' + location.origin + '/maps/' + k.id + '.pmtiles' }]))
+    },
+    layers: [
+      { id: 'bg', type: 'background', paint: { 'background-color': c.water } },
+      L('earth', 'fill', 'earth', { filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'fill-color': c.land } }),
+      L('water', 'fill', 'water', { filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'fill-color': c.water } }),
+      L('river', 'line', 'water', { filter: ['==', ['geometry-type'], 'LineString'], minzoom: 7, paint: { 'line-color': c.water, 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 0.6, 12, 2] } }),
+      L('road-major', 'line', 'roads', { filter: ['==', ['get', 'kind'], 'major_road'], minzoom: 7, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': c.road2, 'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 7, 0.3, 9, 0.8, 14, 5] } }),
+      L('road-highway', 'line', 'roads', { filter: ['==', ['get', 'kind'], 'highway'], minzoom: 4, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': c.road, 'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 4, 0.4, 8, 1.4, 14, 7] } }),
+      L('region', 'line', 'boundaries', { filter: ['==', ['get', 'kind'], 'region'], minzoom: 3, paint: { 'line-color': c.region, 'line-width': 0.8, 'line-dasharray': [3, 2] } }),
+      L('country', 'line', 'boundaries', { filter: ['==', ['get', 'kind'], 'country'], paint: { 'line-color': c.border, 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.6, 6, 1.4] } }),
+      L('water-label', 'symbol', 'water', { filter: ['all', ['==', ['geometry-type'], 'Point'], ['has', 'name']], layout: { 'text-field': nameExpr(), 'text-font': font, 'text-size': 12, 'text-letter-spacing': 0.1, 'text-max-width': 7 }, paint: { 'text-color': c.waterText, 'text-halo-color': c.water, 'text-halo-width': 1 } }),
+      L('place-locality', 'symbol', 'places', { filter: ['==', ['get', 'kind'], 'locality'], minzoom: 3, layout: { 'text-field': nameExpr(), 'text-font': font, 'symbol-sort-key': ['get', 'sort_key'], 'text-padding': 4,
+        'text-size': ['interpolate', ['linear'], ['zoom'], 3, ['match', ['get', 'kind_detail'], 'city', 11, 9], 8, ['match', ['get', 'kind_detail'], 'city', 15, 'town', 12, 10], 12, ['match', ['get', 'kind_detail'], 'city', 20, 'town', 15, 12]] }, paint: { 'text-color': c.text, 'text-halo-color': c.halo, 'text-halo-width': 1.3 } }),
+      L('place-region', 'symbol', 'places', { filter: ['==', ['get', 'kind'], 'region'], minzoom: 4, maxzoom: 8, layout: { 'text-field': nameExpr(), 'text-font': font, 'text-size': 11, 'text-transform': 'uppercase', 'text-letter-spacing': 0.12, 'text-max-width': 7 }, paint: { 'text-color': c.region, 'text-halo-color': c.halo, 'text-halo-width': 1 } }),
+      L('place-country', 'symbol', 'places', { filter: ['==', ['get', 'kind'], 'country'], maxzoom: 7, layout: { 'text-field': nameExpr(), 'text-font': font, 'symbol-sort-key': ['get', 'sort_key'], 'text-size': ['interpolate', ['linear'], ['zoom'], 1, 10, 5, 16], 'text-max-width': 6 }, paint: { 'text-color': c.text, 'text-halo-color': c.halo, 'text-halo-width': 1.5 } }),
+      ...countries.flatMap(k => countryLayers(k.id)),
+      { id: 'clusters', type: 'circle', source: 'photos', filter: ['has', 'point_count'], paint: { 'circle-color': ['step', ['get', 'point_count'], c.cl1, 100, c.cl2, 1000, c.cl3], 'circle-radius': ['step', ['get', 'point_count'], 14, 100, 18, 1000, 29, 10000, 32], 'circle-stroke-width': 2, 'circle-stroke-color': c.dotStroke, 'circle-opacity': 0.92 } },
+      { id: 'cluster-count', type: 'symbol', source: 'photos', filter: ['has', 'point_count'], layout: { 'text-field': countText(), 'text-font': font, 'text-size': ['step', ['get', 'point_count'], 12, 1000, 11], 'text-allow-overlap': true }, paint: { 'text-color': '#ffffff' } },
+      { id: 'photo', type: 'circle', source: 'photos', filter: ['!', ['has', 'point_count']], paint: { 'circle-color': c.dot, 'circle-radius': 5, 'circle-stroke-width': 1.5, 'circle-stroke-color': c.dotStroke } },
+      // T201: the photo the viewer asked about ("Show on the map"): a ring around its place.
+      { id: 'focus', type: 'circle', source: 'focus', paint: { 'circle-color': 'rgba(0,0,0,0)', 'circle-radius': 13, 'circle-stroke-width': 3, 'circle-stroke-color': c.focus } }
+    ] };
+}
+
+const $ = id => document.getElementById(id);
+document.body.classList.toggle('dark', theme === 'dark');
+const map = new maplibregl.Map({ container: 'map', style: style(), center: [10, 28], zoom: 1.5, maxZoom: 16, attributionControl: { compact: false } });
+map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+map.on('style.load', () => map.setProjection({ type: proj }));
+map.once('load', () => mark('map-load'));
+map.once('idle', () => mark('first-idle'));
+map.on('sourcedata', e => { if (e.sourceId === 'photos' && e.isSourceLoaded && !marks['points-loaded']) mark('points-loaded'); });
+
+function setTheme(t) { theme = t; document.body.classList.toggle('dark', theme === 'dark'); map.setStyle(style()); }
+function setProj(p) { proj = p; map.setProjection({ type: p }); }
+// T201: the line about the photos without a place; its button asks Pearl for their list.
+function setChip(text, button) { $('chipText').textContent = text || ''; $('chipShow').textContent = button || ''; $('chip').classList.toggle('on', !!text); }
+$('chipShow').onclick = () => send({ kind: 'without' });
+setChip(P.get('chip'), P.get('chipShow'));
+function setFocus(m) {
+  focusData = { type: 'FeatureCollection', features: m.ring ? [{ type: 'Feature', geometry: { type: 'Point', coordinates: [m.lon, m.lat] }, properties: {} }] : [] };
+  const s = map.getSource('focus'); if (s) s.setData(focusData);
+  if (m.bounds) map.fitBounds([[m.bounds.west, m.bounds.south], [m.bounds.east, m.bounds.north]], { padding: 60, maxZoom: 15, duration: 1200 });
+  else map.flyTo({ center: [m.lon, m.lat], zoom: m.zoom || 15, duration: 1400 });
+}
+
+// A circle or a point chosen: Pearl is told which photos are there (T200 shows them); a circle also opens up.
+async function choose(f) {
+  const src = map.getSource('photos');
+  if (f.properties.cluster) {
+    // T201 (D56): the map flies closer and Pearl shows all of the circle's photos beside it.
+    const total = f.properties.point_count, leaves = await src.getClusterLeaves(f.properties.cluster_id, total, 0);
+    send({ kind: 'chosen', total, ids: leaves.map(l => l.properties.id) });
+    map.easeTo({ center: f.geometry.coordinates, zoom: await src.getClusterExpansionZoom(f.properties.cluster_id), duration: 900 });
+  } else {
+    send({ kind: 'chosen', total: 1, ids: [f.properties.id] });
+  }
+}
+map.on('click', 'clusters', e => choose(e.features[0]));
+map.on('click', 'photo', e => choose(e.features[0]));
+for (const l of ['clusters', 'photo']) { map.on('mouseenter', l, () => map.getCanvas().style.cursor = 'pointer'); map.on('mouseleave', l, () => map.getCanvas().style.cursor = ''); }
+
+// From Pearl: the theme changed; the points changed (T200); a measure (developer runs only).
+if (host) host.addEventListener('message', e => {
+  const m = e.data || {};
+  if (m.kind === 'theme' && (m.value === 'dark' || m.value === 'light') && m.value !== theme) setTheme(m.value);
+  if (m.kind === 'countries') fetch(location.origin + '/maps/index.json').then(r => r.json()).then(list => { countries = Array.isArray(list) ? list : []; map.setStyle(style()); send({ kind: 'countries', count: countries.length }); }, x => send({ kind: 'error', message: 'countries: ' + x }));
+  if (m.kind === 'points') { const s = map.getSource('photos'); if (s) s.setData(POINTS + '?v=' + Date.now()); }
+  if (m.kind === 'projection' && (m.value === 'globe' || m.value === 'mercator') && m.value !== proj) setProj(m.value);
+  if (m.kind === 'chip') setChip(m.text, m.button);
+  if (m.kind === 'focus') setFocus(m);
+  if (m.kind === 'bench') bench().then(r => send({ kind: 'bench', data: r }), x => send({ kind: 'error', message: 'bench: ' + x }));
+  if (m.kind === 'view') { setProj(m.projection || 'mercator'); map.jumpTo({ center: m.center, zoom: m.zoom }); Promise.race([idle(), sleep(8000)]).then(() => send({ kind: 'view-ready' })); }
+});
+
+// ---- the developer measure (Pearl --places-benchmark): frames while moving the map as the mouse would ----
+const sleep = ms => new Promise(r => setTimeout(r, ms)), idle = () => new Promise(r => map.once('idle', r)), raf = () => new Promise(r => requestAnimationFrame(r));
+async function frames(label, action) {
+  const f = []; let last = performance.now(), on = true; const tick = t => { f.push(t - last); last = t; if (on) requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+  await action(); on = false; await Promise.race([idle(), sleep(4000)]);
+  f.shift(); f.sort((a, b) => a - b); const sum = f.reduce((a, b) => a + b, 0);
+  return { label, frames: f.length, fps: +(1000 * f.length / sum).toFixed(1), medianMs: +f[f.length >> 1].toFixed(1), p95Ms: +f[Math.floor(f.length * .95)].toFixed(1), worstMs: +f[f.length - 1].toFixed(1), over33ms: f.filter(x => x > 33.4).length };
+}
+const ease = (o, ms) => new Promise(r => { map.once('moveend', r); map.easeTo({ ...o, duration: ms, easing: x => x }); });
+async function drag(dx, dy, steps) {
+  const c = map.getCanvas(), r = c.getBoundingClientRect(); let x = r.left + r.width / 2, y = r.top + r.height / 2;
+  const ev = (type, target, buttons) => target.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 0, buttons, view: window }));
+  ev('mousedown', c, 1);
+  for (let i = 0; i < steps; i++) { x += dx / steps; y += dy / steps; ev('mousemove', document, 1); await raf(); }
+  ev('mouseup', document, 0); await sleep(700);
+}
+async function wheel(delta, n) {
+  const c = map.getCanvas(), r = c.getBoundingClientRect();
+  for (let i = 0; i < n; i++) { c.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, deltaY: delta, deltaMode: 0 })); await raf(); await raf(); await raf(); }
+  await sleep(500);
+}
+async function bench() {
+  await Promise.race([idle(), sleep(5000)]);
+  const res = { marks: { ...marks }, viewport: [innerWidth, innerHeight], dpr: devicePixelRatio, moves: [],
+    heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null };
+  const M = async (l, a) => res.moves.push(await frames(l, a));
+  await M('smooth zoom world → Europe (1.5 → 4)', () => ease({ center: [10, 48], zoom: 4 }, 3000));
+  await M('mouse drag at zoom 4', async () => { for (const [dx, dy] of [[-700, 0], [0, -350], [700, 0], [0, 350]]) await drag(dx, dy, 60); });
+  await M('wheel: zoom in 4 → ~8', () => wheel(-120, 40));
+  await M('mouse drag at zoom ~8', async () => { for (const [dx, dy] of [[-700, 0], [700, 0]]) await drag(dx, dy, 60); });
+  await M('wheel: zoom out → ~3', () => wheel(120, 60));
+  await ease({ center: [10, 28], zoom: 1.5 }, 1); await Promise.race([idle(), sleep(3000)]);
+  let t = performance.now(); setProj('globe'); map.triggerRepaint(); await Promise.race([idle(), sleep(5000)]); res.toGlobeMs = Math.round(performance.now() - t);
+  await M('globe: mouse rotation', async () => { for (const [dx, dy] of [[-600, 0], [600, 100], [-300, -100]]) await drag(dx, dy, 60); });
+  await M('globe: wheel in and out', async () => { await wheel(-120, 25); await wheel(120, 25); });
+  t = performance.now(); setProj('mercator'); map.triggerRepaint(); await Promise.race([idle(), sleep(5000)]); res.toFlatMs = Math.round(performance.now() - t);
+  await ease({ center: [10, 28], zoom: 1.5 }, 1); await Promise.race([idle(), sleep(3000)]);
+  res.heapMBAtEnd = performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null;
+  return res;
+}
+</script>
+</body>
+</html>

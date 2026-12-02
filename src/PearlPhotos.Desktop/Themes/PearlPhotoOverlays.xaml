@@ -1,0 +1,50 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Photo overlays (T14a): what is drawn on top of photos (tile badges, durations, the select circle, the favorite
+         heart, the hover scrim, the viewer's LIVE badge and side buttons, the marquee). The same in every theme: every
+         palette merges this file, and the pages refer to these keys with StaticResource. -->
+    <SolidColorBrush x:Key="PearlTileShadeBrush" Color="#2E6F8DB8" />
+    <SolidColorBrush x:Key="PearlTileHairlineBrush" Color="#14000000" />
+    <SolidColorBrush x:Key="PearlTileBadgeBrush" Color="#D9FFFFFF" />
+    <SolidColorBrush x:Key="PearlTileBadgeBorderBrush" Color="#8EA9B3CF" />
+    <SolidColorBrush x:Key="PearlTileDurationBrush" Color="#B3141B2E" />
+    <SolidColorBrush x:Key="PearlCheckIdleFillBrush" Color="#38000000" />
+    <SolidColorBrush x:Key="PearlCheckHoverFillBrush" Color="#59000000" />
+    <SolidColorBrush x:Key="PearlCheckStrokeBrush" Color="#F2FFFFFF" />
+    <!-- A soft dark ring just outside the white circle: the circle shows on a white sky too (T55, I14). -->
+    <SolidColorBrush x:Key="PearlCheckOutlineBrush" Color="#47000000" />
+    <SolidColorBrush x:Key="PearlFavoriteBrush" Color="#FFFF5A6E" />
+    <!-- Similar photos' "you're removing N" (T160): the shade under a photo's caption. -->
+    <LinearGradientBrush x:Key="PearlSimilarCaptionShadeBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#00000000" Offset="0" />
+        <GradientStop Color="#A6000000" Offset="1" />
+    </LinearGradientBrush>
+    <!-- The heart before it is a favorite, the badge's and the duration's text and icon, the check mark and the selected
+         check circle; the Keep pill of a duplicate (green, white text). -->
+    <SolidColorBrush x:Key="PearlFavoriteIdleBrush" Color="#FF2B3350" />
+    <SolidColorBrush x:Key="PearlTileBadgeTextBrush" Color="#FF34405D" />
+    <SolidColorBrush x:Key="PearlTileDurationTextBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="PearlCheckMarkBrush" Color="#FFFFFFFF" />
+    <!-- T206: the frame drawn around the face asked about, on the photo in Review (over a photo of any colour). -->
+    <SolidColorBrush x:Key="PearlFaceFrameBrush" Color="#FFFFFFFF" />
+    <!-- T208: inside the frame drawn by hand around a face (over a photo of any colour). -->
+    <SolidColorBrush x:Key="PearlMarkFaceFillBrush" Color="#26FFFFFF" />
+    <SolidColorBrush x:Key="PearlCheckSelectedFillBrush" Color="#FF7359D9" />
+    <SolidColorBrush x:Key="PearlCheckSelectedHoverFillBrush" Color="#FF6247C9" />
+    <SolidColorBrush x:Key="PearlKeepBadgeBrush" Color="#FF1D7148" />
+    <SolidColorBrush x:Key="PearlKeepBadgeTextBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="PearlTileGlassButtonBrush" Color="#8CFFFFFF" />
+    <SolidColorBrush x:Key="PearlTileGlassButtonBorderBrush" Color="#66FFFFFF" />
+    <LinearGradientBrush x:Key="PearlTileHoverScrimBrush" MappingMode="Absolute" StartPoint="0,0" EndPoint="0,56">
+        <GradientStop Color="#38000000" Offset="0" />
+        <GradientStop Color="#00000000" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="PearlLiveBadgeBrush" Color="#E6FFFFFF" />
+    <SolidColorBrush x:Key="PearlLiveBadgeHoverBrush" Color="#FAFFFFFF" />
+    <SolidColorBrush x:Key="PearlViewerSideButtonBrush" Color="#EBFFFFFF" />
+    <!-- The text and icon of the LIVE badge, the filmstrip's badge (a light pill on the photo) and its text. -->
+    <SolidColorBrush x:Key="PearlLiveBadgeTextBrush" Color="#FF17233F" />
+    <SolidColorBrush x:Key="PearlViewerFilmstripBadgeBrush" Color="#D8FFFFFF" />
+    <SolidColorBrush x:Key="PearlViewerFilmstripBadgeTextBrush" Color="#FF23283A" />
+    <SolidColorBrush x:Key="PearlMarqueeSelectionBrush" Color="#267864E8" />
+</ResourceDictionary>

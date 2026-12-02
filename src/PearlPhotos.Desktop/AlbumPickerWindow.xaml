@@ -1,0 +1,137 @@
+<Window x:Class="PearlPhotos.Desktop.AlbumPickerWindow"
+        Icon="/PearlPhotos.Desktop;component/Assets/Brand/PearlPhotos.ico"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:desktop="clr-namespace:PearlPhotos.Desktop"
+        xmlns:loc="clr-namespace:PearlPhotos.Core.Localization;assembly=PearlPhotos.Core"
+        Title="{x:Static loc:Strings.AlbumPicker_AddToAlbum}"
+        Width="488"
+        Height="454"
+        ResizeMode="NoResize"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        WindowStartupLocation="CenterOwner"
+        Background="Transparent"
+        FontFamily="{StaticResource PearlFontFamily}"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="Auto"
+        TextOptions.TextHintingMode="Auto">
+    <Border Margin="18"
+            Padding="24"
+            Background="{DynamicResource DialogSurfaceBrush}"
+            BorderBrush="{DynamicResource DialogBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="24"
+            Effect="{DynamicResource DialogShadow}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Grid MouseLeftButtonDown="TitleArea_MouseLeftButtonDown">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource PearlPageTitleStyle}" Text="{x:Static loc:Strings.AlbumPicker_AddToAlbum}"
+                               Foreground="{DynamicResource HighTextBrush}" />
+                    <TextBlock Text="{x:Static loc:Strings.AlbumPicker_Subtitle}"
+                               Foreground="{DynamicResource MutedBrush}"
+                               Margin="0,6,0,0" />
+                </StackPanel>
+                <Button Grid.Column="1"
+                        Width="32"
+                        Height="32"
+                        IsCancel="True"
+                        Style="{StaticResource PearlTopbarIconButtonStyle}"
+                        ToolTip="{x:Static loc:Strings.Common_Close}">
+                    <desktop:PearlIcon Kind="Close" Size="16" />
+                </Button>
+            </Grid>
+
+            <Border Grid.Row="1"
+                    Margin="0,22,0,18"
+                    Padding="4"
+                    Background="{DynamicResource PearlAlbumPickerListBrush}"
+                    BorderBrush="{DynamicResource SoftBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="18">
+                <UniformGrid Columns="2">
+                    <RadioButton Content="{x:Static loc:Strings.AlbumPicker_ExistingAlbum}"
+                                 GroupName="AlbumMode"
+                                 IsChecked="{Binding IsExistingMode, Mode=TwoWay}"
+                                 Style="{StaticResource PearlSegmentRadioStyle}" />
+                    <RadioButton Content="{x:Static loc:Strings.AlbumPicker_CreateNew}"
+                                 GroupName="AlbumMode"
+                                 IsChecked="{Binding IsCreateMode, Mode=TwoWay}"
+                                 Style="{StaticResource PearlSegmentRadioStyle}" />
+                </UniformGrid>
+            </Border>
+
+            <Grid Grid.Row="2">
+                <StackPanel>
+                    <StackPanel x:Name="ExistingAlbumPart" Visibility="{Binding IsExistingMode, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="{x:Static loc:Strings.AlbumPicker_Album}" Style="{StaticResource PearlEyebrowTextStyle}" Margin="2,0,0,7" />
+                        <ComboBox ItemsSource="{Binding Albums}"
+                                  SelectedItem="{Binding SelectedAlbum, Mode=TwoWay}"
+                                  Height="42">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="2,2">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding DisplayName}"
+                                                   FontWeight="Medium"
+                                                   TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{Binding ItemCountLabel}"
+                                                   Foreground="{DynamicResource MutedBrush}"
+                                                   Margin="12,0,0,0" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+
+                    <StackPanel x:Name="NewAlbumPart" Visibility="{Binding IsCreateMode, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="{x:Static loc:Strings.Albums_AlbumName}" Style="{StaticResource PearlEyebrowTextStyle}" Margin="2,0,0,7" />
+                        <TextBox Text="{Binding NewAlbumName, UpdateSourceTrigger=PropertyChanged}"
+                                 Height="42"
+                                 VerticalContentAlignment="Center"
+                                 MaxLength="80" />
+                    </StackPanel>
+
+                    <TextBlock Style="{StaticResource PearlCaptionTextStyle}" Text="{Binding ValidationMessage}"
+                               Foreground="{DynamicResource DangerBrush}"
+                               Margin="2,10,0,0" />
+                </StackPanel>
+            </Grid>
+
+            <StackPanel Grid.Row="3"
+                        Orientation="Horizontal"
+                        HorizontalAlignment="Right"
+                        Margin="0,22,0,0">
+                <Button Content="{x:Static loc:Strings.Common_Cancel}"
+                        IsCancel="True"
+                        Style="{StaticResource PearlBarSecondaryButtonStyle}"
+                        MinWidth="104"
+                        Margin="0,0,10,0" />
+                <Button x:Name="AddButton"
+                        Content="{Binding SubmitLabel}"
+                        IsEnabled="{Binding CanSubmit}"
+                        IsDefault="True"
+                        Style="{StaticResource PearlBarPrimaryButtonStyle}"
+                        MinWidth="132"
+                        Click="Add_Click" />
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>

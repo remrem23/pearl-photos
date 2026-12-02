@@ -1,0 +1,847 @@
+<UserControl x:Class="PearlPhotos.Desktop.Views.DuplicatesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:desktop="clr-namespace:PearlPhotos.Desktop"
+             xmlns:storage="clr-namespace:PearlPhotos.Storage;assembly=PearlPhotos.Storage"
+             xmlns:loc="clr-namespace:PearlPhotos.Core.Localization;assembly=PearlPhotos.Core"
+             MinWidth="620"
+             Background="Transparent"
+             UseLayoutRounding="True"
+             SnapsToDevicePixels="True"
+             PreviewKeyDown="DuplicatesView_PreviewKeyDown">
+    <!-- Duplicates (T13c): exact copies of the same file, byte for byte. The summary (two copies of one group, the title,
+         the numbers once, when Pearl checked or how far the check is), the filters and sort, the result of the last
+         action, and the groups as cards in a virtualized list. Nothing is removed without the Pearl confirmation. -->
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+
+        <!-- A number of the summary: the number, then what it counts. -->
+        <Style x:Key="DuplicateStatBoxStyle" TargetType="{x:Type Border}">
+            <Setter Property="MinWidth" Value="112" />
+            <Setter Property="Padding" Value="14,8" />
+            <Setter Property="Margin" Value="0,0,8,8" />
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="BorderThickness" Value="1.5" />
+            <Setter Property="Background" Value="{DynamicResource PearlHeaderTileBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource PearlCardBorderBrush}" />
+        </Style>
+
+        <!-- A small tag of a card (size, Exact copy, LIVE, extra). -->
+        <Style x:Key="DuplicateTagStyle" TargetType="{x:Type Border}">
+            <Setter Property="CornerRadius" Value="11" />
+            <Setter Property="Padding" Value="9,3" />
+            <Setter Property="Margin" Value="8,0,0,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Background" Value="{DynamicResource PearlNeutralChipBrush}" />
+        </Style>
+        <Style x:Key="DuplicateTagTextStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource PearlCaptionStrongTextStyle}">
+            <Setter Property="Foreground" Value="{DynamicResource PearlNeutralTextBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <!-- The place tag of a copy: Pearl Originals (accent), Your folder (grey), a problem (amber). -->
+        <Style x:Key="DuplicatePlaceTagStyle" TargetType="{x:Type Border}" BasedOn="{StaticResource DuplicateTagStyle}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding PlaceTone}" Value="{x:Static desktop:DuplicatePlaceTone.Accent}">
+                    <Setter Property="Background" Value="{DynamicResource PearlChoiceSelectedBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding PlaceTone}" Value="{x:Static desktop:DuplicatePlaceTone.Warning}">
+                    <Setter Property="Background" Value="{DynamicResource PearlWarningChipBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="DuplicatePlaceTagTextStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource DuplicateTagTextStyle}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding PlaceTone}" Value="{x:Static desktop:DuplicatePlaceTone.Accent}">
+                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding PlaceTone}" Value="{x:Static desktop:DuplicatePlaceTone.Warning}">
+                    <Setter Property="Foreground" Value="{DynamicResource PearlWarningTextBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- The result line above the list: done (green), nothing done or stopped (amber), incident (red). -->
+        <Style x:Key="DuplicateResultStyle" TargetType="{x:Type Border}">
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="16,12" />
+            <Setter Property="Margin" Value="0,0,12,12" />
+            <Setter Property="Background" Value="{DynamicResource PearlSuccessChipBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource PearlSuccessBorderBrush}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding DuplicateResult.Tone}" Value="{x:Static desktop:DuplicateResultTone.Refused}">
+                    <Setter Property="Background" Value="{DynamicResource PearlWarningChipBrush}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource PearlWarningChipBorderBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding DuplicateResult.Tone}" Value="{x:Static desktop:DuplicateResultTone.Incident}">
+                    <Setter Property="Background" Value="{DynamicResource PearlDangerChipBrush}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource PearlDangerChipBorderBrush}" />
+                    <Setter Property="BorderThickness" Value="2" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- The ⋯ menu of a copy (its commands are the page's; the copy is the button's Tag). -->
+        <!-- The shared menu styles (PearlComponents: PearlContextMenuStyle, PearlMenuItemStyle). -->
+        <ContextMenu x:Key="DuplicateCopyMenu">
+            <MenuItem Header="{x:Static loc:Strings.Common_Open}"
+                      Command="{Binding OpenDuplicateCopyCommand}"
+                      CommandParameter="{Binding PlacementTarget.Tag, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+            <MenuItem Header="{x:Static loc:Strings.Common_ShowInExplorer}"
+                      Command="{Binding ShowDuplicateCopyInExplorerCommand}"
+                      CommandParameter="{Binding PlacementTarget.Tag, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                      IsEnabled="{Binding PlacementTarget.Tag.CanBeKept, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+            <Separator />
+            <MenuItem Header="{x:Static loc:Strings.Duplicates_RemoveThisCopyMenu}"
+                      Command="{Binding RemoveDuplicateCopyCommand}"
+                      CommandParameter="{Binding PlacementTarget.Tag, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                      IsEnabled="{Binding PlacementTarget.Tag.CanRemove, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                      ToolTip="{Binding PlacementTarget.Tag.RemoveBlockedReason, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                      Foreground="{DynamicResource DangerBrush}" />
+        </ContextMenu>
+
+        <!-- One copy: its picture (LIVE and favorite badges, the Keep pill on the copy that stays), its place and tag, the
+             path (full in the tooltip), date and albums, and the ⋯ menu. Clicking it keeps it; a copy that can't be kept
+             shows a not-allowed cursor and says why in its tooltip. -->
+        <Style x:Key="DuplicateCopyButtonStyle" TargetType="{x:Type Button}">
+            <Setter Property="Width" Value="260" />
+            <Setter Property="Margin" Value="0,0,12,12" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Grid>
+                            <Border x:Name="FocusRing" Margin="-4" CornerRadius="18" BorderThickness="2"
+                                    BorderBrush="{DynamicResource PearlFocusRingBrush}" Visibility="Collapsed" />
+                            <Border x:Name="Tile"
+                                    CornerRadius="14"
+                                    BorderThickness="2"
+                                    Padding="8,8,8,10"
+                                    Background="{DynamicResource PearlHeaderTileBrush}"
+                                    BorderBrush="{DynamicResource PearlCardBorderBrush}">
+                                <ContentPresenter />
+                            </Border>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Tile" Property="BorderBrush" Value="{DynamicResource IridescentLilacBrush}" />
+                            </Trigger>
+                            <DataTrigger Binding="{Binding IsKeeper}" Value="True">
+                                <Setter TargetName="Tile" Property="BorderBrush" Value="{DynamicResource PearlSuccessBorderBrush}" />
+                                <Setter TargetName="Tile" Property="Background" Value="{DynamicResource PearlSuccessChipBrush}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsFocused}" Value="True">
+                                <Setter TargetName="FocusRing" Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding CanBeKept}" Value="False">
+                                <Setter Property="Cursor" Value="No" />
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- One copy (T129): the copies are the same file, so the picture and its facts are shown once for the group. A copy
+             says where it is in words (main photo folder, Downloads, Desktop, temporary, Pearl Originals) and its tag, its
+             name, its folder (whole in the tooltip), the file's dates, its albums and Favorites, and the ⋯ menu. Clicking
+             it keeps it; a copy that can't be kept shows a not-allowed cursor and says why in its tooltip. -->
+        <DataTemplate x:Key="DuplicateCopyTemplate" DataType="{x:Type desktop:DuplicateCopyViewModel}">
+            <Button x:Name="DuplicateCopy"
+                    Style="{StaticResource DuplicateCopyButtonStyle}"
+                    Command="{Binding DataContext.SelectDuplicateKeeperCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                    CommandParameter="{Binding}"
+                    ToolTip="{Binding ToolTip}">
+                <StackPanel Margin="6,2,2,0">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right"
+                                Width="30" Height="30" Margin="4,-2,0,0"
+                                Style="{StaticResource PearlTopbarIconButtonStyle}"
+                                ToolTip="{x:Static loc:Strings.Duplicates_More}"
+                                AutomationProperties.Name="{x:Static loc:Strings.Duplicates_MoreCopyActions}"
+                                Tag="{Binding}"
+                                Click="CopyMenuButton_Click">
+                            <desktop:PearlIcon Kind="More" Size="16" />
+                        </Button>
+                        <TextBlock x:Name="PlaceKind" Style="{StaticResource PearlUiStrongTextStyle}" Text="{Binding PlaceKindText}" Foreground="{DynamicResource HighTextBrush}"
+                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <WrapPanel Margin="0,4,0,0">
+                        <Border x:Name="KeepPill" CornerRadius="11" Padding="8,2" Margin="0,0,6,4"
+                                Background="{StaticResource PearlKeepBadgeBrush}" VerticalAlignment="Center"
+                                Visibility="{Binding IsKeeper, Converter={StaticResource BoolToVisibility}}">
+                            <StackPanel Orientation="Horizontal">
+                                <desktop:PearlIcon Kind="Check" Size="16" Foreground="{StaticResource PearlKeepBadgeTextBrush}" Margin="0,0,4,0" VerticalAlignment="Center" />
+                                <TextBlock Style="{StaticResource PearlCaptionStrongTextStyle}" Text="{x:Static loc:Strings.Duplicates_KeepPill}" Foreground="{StaticResource PearlKeepBadgeTextBrush}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Border>
+                        <!-- The place itself is said above in words; the tag only says what keeps the copy from being used. -->
+                        <Border Style="{StaticResource DuplicatePlaceTagStyle}" Margin="0,0,6,4"
+                                Visibility="{Binding HasPlaceProblem, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock Style="{StaticResource DuplicatePlaceTagTextStyle}" Text="{Binding PlaceTag}" TextTrimming="CharacterEllipsis" />
+                        </Border>
+                        <Border x:Name="ImportFolderTag" Style="{StaticResource DuplicatePlaceTagStyle}" Margin="0,0,6,4"
+                                Visibility="{Binding IsInImportFolder, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock Style="{StaticResource DuplicatePlaceTagTextStyle}" Text="{x:Static loc:Strings.Duplicates_ImportFolderTag}" />
+                        </Border>
+                        <Border Style="{StaticResource DuplicatePlaceTagStyle}" Margin="0,0,6,4"
+                                Visibility="{Binding IsLive, Converter={StaticResource BoolToVisibility}}">
+                            <StackPanel Orientation="Horizontal">
+                                <desktop:PearlIcon Kind="Live" Size="16" Margin="0,0,3,0" VerticalAlignment="Center" />
+                                <TextBlock Style="{StaticResource DuplicatePlaceTagTextStyle}" Text="LIVE" />
+                            </StackPanel>
+                        </Border>
+                    </WrapPanel>
+                    <TextBlock x:Name="CopyFileName" Style="{StaticResource PearlUiTextStyle}" Text="{Binding FileName}" Foreground="{DynamicResource HighTextBrush}"
+                               TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" ToolTip="{Binding FullPath}" />
+                    <TextBlock Style="{StaticResource PearlCaptionTextStyle}" Text="{Binding FolderText}" Foreground="{DynamicResource TextBrush}"
+                               TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" ToolTip="{Binding FullPath}" />
+                    <TextBlock x:Name="CopyFileDates" Style="{StaticResource PearlCaptionTextStyle}" Text="{Binding FileDatesText}" Foreground="{DynamicResource MutedBrush}"
+                               TextWrapping="Wrap" Margin="0,3,0,0" />
+                    <DockPanel Margin="0,4,0,0" Visibility="{Binding HasMembership, Converter={StaticResource BoolToVisibility}}">
+                        <desktop:PearlIcon DockPanel.Dock="Left" Kind="Albums" Size="16" Foreground="{DynamicResource AccentBrush}" Margin="0,0,5,0" VerticalAlignment="Top" />
+                        <!-- T155: a long album name: two lines at most, cut with "…", whole on hover. -->
+                        <TextBlock x:Name="CopyMembership" Style="{StaticResource PearlCaptionStrongTextStyle}" Text="{Binding MembershipText}" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap"
+                                   TextTrimming="CharacterEllipsis" MaxHeight="32" ToolTip="{Binding MembershipText}" />
+                    </DockPanel>
+                    <DockPanel Margin="0,5,0,0" Visibility="{Binding IsSameFile, Converter={StaticResource BoolToVisibility}}">
+                        <desktop:PearlIcon DockPanel.Dock="Left" Kind="Info" Size="16" Foreground="{DynamicResource PearlWarningTextBrush}" Margin="0,0,5,0" VerticalAlignment="Top" />
+                        <TextBlock Style="{StaticResource PearlCaptionStrongTextStyle}" Text="{Binding SameFileText}" Foreground="{DynamicResource PearlWarningTextBrush}" TextWrapping="Wrap" />
+                    </DockPanel>
+                    <DockPanel Margin="0,5,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}">
+                        <desktop:PearlIcon DockPanel.Dock="Left" Kind="Lock" Size="16" Foreground="{DynamicResource PearlWarningTextBrush}" Margin="0,0,5,0" VerticalAlignment="Top" />
+                        <TextBlock Style="{StaticResource PearlCaptionStrongTextStyle}" Text="{x:Static loc:Strings.Duplicates_LockedUntilWindowsFinishes}" Foreground="{DynamicResource PearlWarningTextBrush}" TextWrapping="Wrap" />
+                    </DockPanel>
+                </StackPanel>
+            </Button>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsPassingPlace}" Value="True">
+                    <Setter TargetName="PlaceKind" Property="Foreground" Value="{DynamicResource PearlWarningTextBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding CanBeKept}" Value="False">
+                    <Setter TargetName="DuplicateCopy" Property="Opacity" Value="0.7" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <!-- T180: a row's tick (and "Select all"'s): a small rounded box, filled with the accent when ticked. -->
+        <Style x:Key="DuplicateTickStyle" TargetType="{x:Type Border}">
+            <Setter Property="Width" Value="20" />
+            <Setter Property="Height" Value="20" />
+            <Setter Property="CornerRadius" Value="5" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="BorderBrush" Value="{DynamicResource PearlBulkTickBorderBrush}" />
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+
+        <!-- T180: the bar's quiet button (light on its dark ground). -->
+        <Style x:Key="DuplicateBarGhostButtonStyle" TargetType="{x:Type Button}">
+            <Setter Property="Foreground" Value="{DynamicResource PearlBulkBarTextBrush}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="{DynamicResource PearlBulkBarGhostBorderBrush}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource PearlFocusVisualStyle}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="Root" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
+                                CornerRadius="11" Padding="16,8" MinHeight="36">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlBulkBarGhostHoverBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Cards hold their content; nothing of a list's selection shows (the focused card has its own frame). -->
+        <Style x:Key="DuplicateGroupContainerStyle" TargetType="{x:Type ListBoxItem}">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ListBoxItem}">
+                        <ContentPresenter />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <desktop:PageHeader Grid.Row="0"
+                            Icon="Duplicates"
+                            Title="{x:Static loc:Strings.Duplicates_Title}"
+                            Subtitle="{x:Static loc:Strings.Duplicates_Subtitle}">
+            <!-- T190: on a low window the summary below gives way to one line here: what was found and what can be freed
+                 (or how far the check is), so the list keeps room for its rows. -->
+            <desktop:PageHeader.Actions>
+                <StackPanel x:Name="DuplicatesCompactSummary" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <StackPanel.Style>
+                        <Style TargetType="{x:Type StackPanel}">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <Trigger Property="desktop:PearlLayout.IsLowWindow" Value="True">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    <TextBlock Style="{StaticResource PearlUiStrongTextStyle}" Text="{Binding DuplicatesHeroTitle}" Foreground="{DynamicResource HighTextBrush}"
+                               VerticalAlignment="Center" TextWrapping="NoWrap" />
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0"
+                                Visibility="{Binding IsDuplicateStatsVisible, Converter={StaticResource BoolToVisibility}}" ToolTip="{Binding DuplicateFreeableToolTip}">
+                        <TextBlock Style="{StaticResource PearlUiTextStyle}" Text="{x:Static loc:Strings.Duplicates_StatCanBeFreed}" Foreground="{DynamicResource TextBrush}"
+                                   VerticalAlignment="Center" TextWrapping="NoWrap" />
+                        <TextBlock Style="{StaticResource PearlUiStrongTextStyle}" Text="{Binding DuplicateFreeableText}" Foreground="{DynamicResource AccentBrush}"
+                                   VerticalAlignment="Center" TextWrapping="NoWrap" Margin="6,0,0,0" Typography.NumeralAlignment="Tabular" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0"
+                                Visibility="{Binding IsDuplicateChecking, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Style="{StaticResource PearlCaptionStrongTextStyle}" Text="{Binding DuplicateCheckProgressText}" Foreground="{DynamicResource HighTextBrush}"
+                                   VerticalAlignment="Center" TextWrapping="NoWrap" />
+                        <desktop:PearlProgress Width="120" Value="{Binding DuplicateCheckProgress}" VerticalAlignment="Center" Margin="10,0,0,0" />
+                    </StackPanel>
+                </StackPanel>
+            </desktop:PageHeader.Actions>
+        </desktop:PageHeader>
+
+        <!-- The summary: two copies of one group, the title, the numbers once, and when Pearl checked (or how far it is). -->
+        <Border x:Name="DuplicatesShowcase"
+                Grid.Row="1"
+                Background="{DynamicResource HeroAuroraBrush}"
+                BorderBrush="{DynamicResource PearlCardBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="18"
+                Padding="24,16"
+                Margin="0,0,12,12">
+            <Border.Style>
+                <Style TargetType="{x:Type Border}">
+                    <Style.Triggers>
+                        <!-- T190: a low window: the line in the header says it instead. -->
+                        <Trigger Property="desktop:PearlLayout.IsLowWindow" Value="True">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <!-- Two overlapping copies of the first group; before there are any, the Duplicates icon in a lilac circle. -->
+                <Grid x:Name="DuplicatesIllustration" Width="132" Height="112" VerticalAlignment="Center" Margin="0,0,26,0">
+                    <Grid Visibility="{Binding HasDuplicateHero, Converter={StaticResource BoolToVisibility}}">
+                        <Border Width="88" Height="70" CornerRadius="10" BorderThickness="3" BorderBrush="{DynamicResource PearlIconInverseBrush}"
+                                Background="{DynamicResource PearlPlaceholderBrush}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="6,8,0,0"
+                                Effect="{DynamicResource PearlPanelShadow}">
+                            <Border.RenderTransform>
+                                <RotateTransform Angle="-8" />
+                            </Border.RenderTransform>
+                            <Border CornerRadius="7">
+                                <Border.Background>
+                                    <ImageBrush ImageSource="{Binding DuplicateHeroBack.Thumbnail}" Stretch="UniformToFill" />
+                                </Border.Background>
+                            </Border>
+                        </Border>
+                        <Border Width="88" Height="70" CornerRadius="10" BorderThickness="3" BorderBrush="{DynamicResource PearlIconInverseBrush}"
+                                Background="{DynamicResource PearlPlaceholderBrush}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,4,8"
+                                Effect="{DynamicResource PearlPanelShadow}">
+                            <Border.RenderTransform>
+                                <RotateTransform Angle="6" />
+                            </Border.RenderTransform>
+                            <Border CornerRadius="7">
+                                <Border.Background>
+                                    <ImageBrush ImageSource="{Binding DuplicateHeroFront.Thumbnail}" Stretch="UniformToFill" />
+                                </Border.Background>
+                            </Border>
+                        </Border>
+                        <Border Width="30" Height="30" CornerRadius="15" Background="{DynamicResource AccentBrush}"
+                                HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,2,0">
+                            <desktop:PearlIcon Kind="Duplicates" Size="16" Foreground="{DynamicResource PearlIconInverseBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </Grid>
+                    <Border Width="84" Height="84" CornerRadius="42" Background="{DynamicResource PearlChoiceSelectedBrush}"
+                            Visibility="{Binding HasNoDuplicateHero, Converter={StaticResource BoolToVisibility}}">
+                        <desktop:PearlIcon Kind="Duplicates" Size="24" Foreground="{DynamicResource AccentBrush}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                </Grid>
+
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock x:Name="DuplicatesTitle" Style="{StaticResource PearlSectionTitleStyle}" Text="{Binding DuplicatesHeroTitle}"
+                               Foreground="{DynamicResource HighTextBrush}" />
+
+                    <!-- The numbers, each once. -->
+                    <WrapPanel x:Name="DuplicatesStats" Margin="0,12,0,-8"
+                               Visibility="{Binding IsDuplicateStatsVisible, Converter={StaticResource BoolToVisibility}}">
+                        <Border Style="{StaticResource DuplicateStatBoxStyle}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource PearlStatNumberStyle}" Text="{Binding DuplicateGroupsText}" Foreground="{DynamicResource HighTextBrush}" />
+                                <TextBlock Style="{StaticResource PearlCaptionTextStyle}" Text="{x:Static loc:Strings.Duplicates_StatGroups}" Foreground="{DynamicResource TextBrush}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource DuplicateStatBoxStyle}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource PearlStatNumberStyle}" Text="{Binding DuplicateExtraCopiesText}" Foreground="{DynamicResource HighTextBrush}" />
+                                <TextBlock Style="{StaticResource PearlCaptionTextStyle}" Text="{x:Static loc:Strings.Duplicates_StatExtraCopies}" Foreground="{DynamicResource TextBrush}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource DuplicateStatBoxStyle}" ToolTip="{Binding DuplicateFreeableToolTip}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource PearlStatNumberStyle}" Text="{Binding DuplicateFreeableText}" Foreground="{DynamicResource AccentBrush}" />
+                                <TextBlock Style="{StaticResource PearlCaptionTextStyle}" Text="{x:Static loc:Strings.Duplicates_StatCanBeFreed}" Foreground="{DynamicResource TextBrush}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource DuplicateStatBoxStyle}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource PearlStatNumberStyle}" Text="{Binding DuplicateInOriginalsText}" Foreground="{DynamicResource HighTextBrush}" />
+                                <TextBlock Style="{StaticResource PearlCaptionTextStyle}" Text="{x:Static loc:Strings.Duplicates_StatInPearlOriginals}" Foreground="{DynamicResource TextBrush}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource DuplicateStatBoxStyle}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource PearlStatNumberStyle}" Text="{Binding DuplicateInFoldersText}" Foreground="{DynamicResource HighTextBrush}" />
+                                <TextBlock Style="{StaticResource PearlCaptionTextStyle}" Text="{x:Static loc:Strings.Duplicates_StatInYourFolders}" Foreground="{DynamicResource TextBrush}" />
+                            </StackPanel>
+                        </Border>
+                    </WrapPanel>
+
+                    <!-- When Pearl checked, or how far the check is. -->
+                    <StackPanel x:Name="DuplicatesCheckLine" Orientation="Horizontal" Margin="0,12,0,0"
+                                Visibility="{Binding IsDuplicateCheckDone, Converter={StaticResource BoolToVisibility}}">
+                        <desktop:PearlIcon Kind="CheckCircle" Size="16" Foreground="{DynamicResource PearlSuccessTextBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <TextBlock Style="{StaticResource PearlCaptionTextStyle}" Text="{Binding DuplicateCheckLine}" Foreground="{DynamicResource TextBrush}"
+                                   VerticalAlignment="Center" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel x:Name="DuplicatesCheckProgress" Margin="0,12,0,0"
+                                Visibility="{Binding IsDuplicateChecking, Converter={StaticResource BoolToVisibility}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource PearlCaptionStrongTextStyle}" Text="{Binding DuplicateCheckProgressText}"
+                                       Foreground="{DynamicResource HighTextBrush}" VerticalAlignment="Center" />
+                            <desktop:PearlProgress Width="180" Value="{Binding DuplicateCheckProgress}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource PearlCaptionTextStyle}" Text="{x:Static loc:Strings.Duplicates_GroupsSoFarBelow}" Foreground="{DynamicResource TextBrush}"
+                                   Margin="0,4,0,0" Visibility="{Binding HasDuplicateGroupsSoFar, Converter={StaticResource BoolToVisibility}}" />
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Filters (with their counts) and sort. -->
+        <DockPanel x:Name="DuplicatesToolbar" Grid.Row="2" Margin="0,0,12,12"
+                   Visibility="{Binding IsDuplicateToolbarVisible, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Style="{StaticResource PearlUiTextStyle}" Text="{x:Static loc:Strings.Duplicates_SortLabel}" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <ComboBox x:Name="DuplicatesSort"
+                          MinWidth="150"
+                          ItemsSource="{Binding DuplicateSortOptions}"
+                          SelectedItem="{Binding SelectedDuplicateSort}"
+                          ToolTip="{x:Static loc:Strings.Duplicates_SortToolTip}"
+                          Background="{DynamicResource PearlToolbarSurfaceBrush}" />
+            </StackPanel>
+            <!-- T180: every group of the filter (the pages not loaded yet too); all, some (a dash) or none. -->
+            <Button x:Name="DuplicatesPickAll" DockPanel.Dock="Left" Style="{StaticResource PearlLinkButtonStyle}" Command="{Binding TogglePickAllDuplicatesCommand}"
+                    VerticalAlignment="Center" Margin="2,0,18,0" Foreground="{DynamicResource HighTextBrush}">
+                <StackPanel Orientation="Horizontal">
+                    <Border x:Name="PickAllTick" Margin="0,0,8,0">
+                        <Border.Style>
+                            <Style TargetType="{x:Type Border}" BasedOn="{StaticResource DuplicateTickStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding AllDuplicatesPicked}" Value="True">
+                                        <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+                                        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding AllDuplicatesPicked}" Value="{x:Null}">
+                                        <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+                                        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <Grid>
+                            <desktop:PearlIcon x:Name="PickAllMark" Kind="Check" Size="16" Foreground="{DynamicResource PearlBulkTickMarkBrush}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <desktop:PearlIcon.Style>
+                                    <Style TargetType="{x:Type desktop:PearlIcon}">
+                                        <Setter Property="Visibility" Value="Hidden" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding AllDuplicatesPicked}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </desktop:PearlIcon.Style>
+                            </desktop:PearlIcon>
+                            <Rectangle x:Name="PickAllDash" Width="9" Height="2" Fill="{DynamicResource PearlBulkTickMarkBrush}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Rectangle.Style>
+                                    <Style TargetType="{x:Type Rectangle}">
+                                        <Setter Property="Visibility" Value="Hidden" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding AllDuplicatesPicked}" Value="{x:Null}">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Rectangle.Style>
+                            </Rectangle>
+                        </Grid>
+                    </Border>
+                    <TextBlock Text="{Binding PickAllDuplicatesText}" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+            <Border Background="{DynamicResource PearlSegmentTrackBrush}"
+                    BorderBrush="{DynamicResource PearlSegmentTrackBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="18"
+                    Padding="3"
+                    HorizontalAlignment="Left">
+                <StackPanel x:Name="DuplicatesFilters" Orientation="Horizontal">
+                    <RadioButton GroupName="DuplicateFilter" Style="{StaticResource PearlSegmentRadioStyle}" IsChecked="{Binding IsDuplicateFilterAll}">
+                        <TextBlock><Run Text="{x:Static loc:Strings.Duplicates_FilterAll}" /><Run Text=" " /><Run Text="{Binding DuplicateFilterAllCount, Mode=OneWay}" Foreground="{DynamicResource MutedBrush}" /></TextBlock>
+                    </RadioButton>
+                    <RadioButton GroupName="DuplicateFilter" Style="{StaticResource PearlSegmentRadioStyle}" IsChecked="{Binding IsDuplicateFilterPearlCopy}">
+                        <TextBlock><Run Text="{x:Static loc:Strings.Duplicates_FilterHasPearlCopy}" /><Run Text=" " /><Run Text="{Binding DuplicateFilterPearlCopyCount, Mode=OneWay}" Foreground="{DynamicResource MutedBrush}" /></TextBlock>
+                    </RadioButton>
+                    <RadioButton GroupName="DuplicateFilter" Style="{StaticResource PearlSegmentRadioStyle}" IsChecked="{Binding IsDuplicateFilterFoldersOnly}">
+                        <TextBlock><Run Text="{x:Static loc:Strings.Duplicates_FilterOnlyYourFolders}" /><Run Text=" " /><Run Text="{Binding DuplicateFilterFoldersOnlyCount, Mode=OneWay}" Foreground="{DynamicResource MutedBrush}" /></TextBlock>
+                    </RadioButton>
+                </StackPanel>
+            </Border>
+        </DockPanel>
+
+        <!-- The result of the last action, honest about where each copy went. -->
+        <Border x:Name="DuplicatesResult" Grid.Row="3" Style="{StaticResource DuplicateResultStyle}"
+                Visibility="{Binding HasDuplicateResult, Converter={StaticResource BoolToVisibility}}">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Width="30" Height="30" VerticalAlignment="Top" Margin="8,-4,-6,0"
+                        Style="{StaticResource PearlTopbarIconButtonStyle}" ToolTip="{x:Static loc:Strings.Common_Close}"
+                        Command="{Binding DismissDuplicateResultCommand}">
+                    <desktop:PearlIcon Kind="Close" Size="16" />
+                </Button>
+                <desktop:PearlIcon x:Name="ResultIcon" DockPanel.Dock="Left" Size="20" VerticalAlignment="Top" Margin="0,0,10,0">
+                    <desktop:PearlIcon.Style>
+                        <Style TargetType="{x:Type desktop:PearlIcon}">
+                            <Setter Property="Kind" Value="CheckCircle" />
+                            <Setter Property="Foreground" Value="{DynamicResource PearlSuccessTextBrush}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding DuplicateResult.Tone}" Value="{x:Static desktop:DuplicateResultTone.Refused}">
+                                    <Setter Property="Kind" Value="Info" />
+                                    <Setter Property="Foreground" Value="{DynamicResource PearlWarningTextBrush}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding DuplicateResult.Tone}" Value="{x:Static desktop:DuplicateResultTone.Incident}">
+                                    <Setter Property="Kind" Value="Warning" />
+                                    <Setter Property="Foreground" Value="{DynamicResource PearlDangerTextBrush}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </desktop:PearlIcon.Style>
+                </desktop:PearlIcon>
+                <StackPanel>
+                    <TextBlock x:Name="ResultTitle" Style="{StaticResource PearlUiStrongTextStyle}" Text="{Binding DuplicateResult.Title}"
+                               Foreground="{DynamicResource HighTextBrush}" TextWrapping="Wrap" />
+                    <TextBlock x:Name="ResultDetail" Style="{StaticResource PearlCaptionTextStyle}" Text="{Binding DuplicateResult.Detail}"
+                               Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- T180 (the owner's variant A): the groups as compact rows in one card, a tick each; "Change" opens a row in place
+             (its copies, the suggestion, Keep all, Keep selected). Pages of 100 as the list nears its end. -->
+        <Border x:Name="DuplicateListCard" Grid.Row="4" Margin="0,0,12,0" CornerRadius="16" BorderThickness="1.5"
+                Background="{DynamicResource PearlCardBrush}" BorderBrush="{DynamicResource PearlCardBorderBrush}" ClipToBounds="True"
+                Visibility="{Binding HasDuplicateGroups, Converter={StaticResource BoolToVisibility}}">
+        <ListBox x:Name="DuplicateGroupList"
+                 ItemsSource="{Binding DuplicateGroups}"
+                 ItemContainerStyle="{StaticResource DuplicateGroupContainerStyle}"
+                 Background="Transparent"
+                 BorderThickness="0"
+                 Focusable="True"
+                 KeyboardNavigation.DirectionalNavigation="None"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 ScrollViewer.CanContentScroll="True"
+                 ScrollViewer.ScrollChanged="DuplicateGroupList_ScrollChanged"
+                 VirtualizingPanel.IsVirtualizing="True"
+                 VirtualizingPanel.VirtualizationMode="Recycling"
+                 VirtualizingPanel.ScrollUnit="Pixel">
+            <ListBox.Style>
+                <Style TargetType="{x:Type ListBox}" BasedOn="{StaticResource {x:Type ListBox}}">
+                    <Setter Property="Padding" Value="0" />
+                    <Style.Triggers>
+                        <!-- Room under the last row for the bar at the bottom. -->
+                        <DataTrigger Binding="{Binding IsDuplicateBarVisible}" Value="True">
+                            <Setter Property="Padding" Value="0,0,0,84" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </ListBox.Style>
+            <ListBox.ItemTemplate>
+                <DataTemplate DataType="{x:Type desktop:DuplicateGroupViewModel}">
+                    <Border x:Name="DuplicateGroupCard" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource PearlCardBorderBrush}" Background="Transparent">
+                        <StackPanel>
+                            <!-- The row: tick, picture ×N, name and what is extra, what stays and why, what goes and from where, Change. -->
+                            <Grid x:Name="DuplicateRow" MinHeight="68" Margin="16,10,12,10" Background="Transparent" Cursor="Hand"
+                                  MouseLeftButtonUp="DuplicateRow_MouseLeftButtonUp" ToolTip="{x:Static loc:Strings.Duplicates_RowPickTip}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="32" />
+                                    <ColumnDefinition Width="80" />
+                                    <ColumnDefinition Width="1.1*" MinWidth="150" />
+                                    <ColumnDefinition Width="1.4*" MinWidth="180" />
+                                    <ColumnDefinition Width="1*" MinWidth="150" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="RowTick" Style="{StaticResource DuplicateTickStyle}" VerticalAlignment="Center" HorizontalAlignment="Left">
+                                    <desktop:PearlIcon x:Name="RowTickMark" Kind="Check" Size="16" Foreground="{DynamicResource PearlBulkTickMarkBrush}" Visibility="Hidden"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <Grid Grid.Column="1" Width="64" Height="48" HorizontalAlignment="Left" VerticalAlignment="Center" DataContext="{Binding PreviewCopy}">
+                                    <Border CornerRadius="8" Background="{DynamicResource PearlPlaceholderBrush}">
+                                        <desktop:PearlIcon Kind="Photos" Size="16" Foreground="{DynamicResource PearlIconBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <Border CornerRadius="8" Visibility="{Binding HasThumbnail, Converter={StaticResource BoolToVisibility}}">
+                                        <Border.Background>
+                                            <ImageBrush ImageSource="{Binding Thumbnail}" Stretch="UniformToFill" />
+                                        </Border.Background>
+                                    </Border>
+                                </Grid>
+                                <Border Grid.Column="1" CornerRadius="8" Padding="6,0" Margin="0,0,10,0" HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                                        RenderTransformOrigin="0,0" Background="{StaticResource PearlTileDurationBrush}">
+                                    <Border.RenderTransform>
+                                        <TranslateTransform X="44" Y="6" />
+                                    </Border.RenderTransform>
+                                    <TextBlock x:Name="RowBadge" Style="{StaticResource PearlTileBadgeTextStyle}" Text="{Binding RowBadge}" Foreground="{StaticResource PearlTileDurationTextBrush}" />
+                                </Border>
+                                <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,14,0">
+                                    <TextBlock x:Name="RowName" Style="{StaticResource PearlUiStrongTextStyle}" Text="{Binding RowName}" Foreground="{DynamicResource HighTextBrush}"
+                                               TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding RowName}" />
+                                    <TextBlock x:Name="RowSummary" Style="{StaticResource PearlCaptionTextStyle}" Text="{Binding RowSummary}" Foreground="{DynamicResource MutedBrush}"
+                                               TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="3" VerticalAlignment="Center" Margin="0,0,14,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <desktop:PearlIcon x:Name="RowKeepIcon" Kind="Check" Size="16" Foreground="{DynamicResource PearlSuccessTextBrush}" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                        <TextBlock x:Name="RowKeep" Style="{StaticResource PearlUiStrongTextStyle}" Text="{Binding RowKeepText}" Foreground="{DynamicResource PearlSuccessTextBrush}"
+                                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip="{Binding RowKeepText}" />
+                                    </StackPanel>
+                                    <TextBlock x:Name="RowKeepWhy" Style="{StaticResource PearlCaptionTextStyle}" Text="{Binding RowKeepWhy}" Foreground="{DynamicResource MutedBrush}"
+                                               TextTrimming="CharacterEllipsis" Margin="21,2,0,0" ToolTip="{Binding RowKeepWhy}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="4" VerticalAlignment="Center" Margin="0,0,14,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <desktop:PearlIcon Kind="Close" Size="16" Foreground="{DynamicResource PearlDangerTextBrush}" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                        <TextBlock x:Name="RowRemove" Style="{StaticResource PearlUiStrongTextStyle}" Text="{Binding RowRemoveText}" Foreground="{DynamicResource PearlDangerTextBrush}"
+                                                   VerticalAlignment="Center" />
+                                    </StackPanel>
+                                    <TextBlock x:Name="RowRemovePlaces" Style="{StaticResource PearlCaptionTextStyle}" Text="{Binding RowRemovePlaces}" Foreground="{DynamicResource MutedBrush}"
+                                               TextTrimming="CharacterEllipsis" Margin="21,2,0,0" ToolTip="{Binding RowRemovePlaces}" />
+                                </StackPanel>
+                                <Button x:Name="RowChange" Grid.Column="5" Style="{StaticResource PearlLinkButtonStyle}" VerticalAlignment="Center"
+                                        Command="{Binding DataContext.ToggleDuplicateRowCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                                        CommandParameter="{Binding}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding ExpandText}" VerticalAlignment="Center" />
+                                        <!-- The caret's box turns over when the row is open (the icon itself is never transformed). -->
+                                        <Border x:Name="RowChangeCaret" Margin="4,0,0,0" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                                            <desktop:PearlIcon Kind="CaretDown" Size="16" />
+                                        </Border>
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                            <!-- A removal of many left this group as it was: why. -->
+                            <DockPanel x:Name="RowRefusal" Margin="128,-4,16,10" Visibility="{Binding HasRefusal, Converter={StaticResource BoolToVisibility}}">
+                                <desktop:PearlIcon DockPanel.Dock="Left" Kind="Info" Size="16" Foreground="{DynamicResource PearlWarningTextBrush}" VerticalAlignment="Top" Margin="0,0,6,0" />
+                                <TextBlock Style="{StaticResource PearlCaptionTextStyle}" Text="{Binding RefusalText}" Foreground="{DynamicResource PearlWarningTextBrush}" TextWrapping="Wrap" />
+                            </DockPanel>
+                            <!-- Open: the copies (a click keeps one), the suggestion, Keep all, Keep selected. -->
+                            <StackPanel x:Name="RowOpen" Margin="48,0,16,14" Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVisibility}}">
+                                    <!-- The picture and its facts once (it is the same file), the copies beside it. -->
+                                    <DockPanel Margin="0,14,0,0">
+                                        <ItemsControl ItemsSource="{Binding Copies}" ItemTemplate="{StaticResource DuplicateCopyTemplate}" Focusable="False">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                        </ItemsControl>
+                                    </DockPanel>
+
+                                    <StackPanel Orientation="Horizontal" Margin="2,0,0,0">
+                                        <desktop:PearlIcon Kind="CheckCircle" Size="16" Foreground="{DynamicResource PearlSuccessTextBrush}" VerticalAlignment="Center" Margin="0,0,6,0"
+                                                           Visibility="{Binding HasSuggestion, Converter={StaticResource BoolToVisibility}}" />
+                                        <TextBlock x:Name="SuggestionLine" Style="{StaticResource PearlUiStrongTextStyle}" Text="{Binding SuggestionText}" Foreground="{DynamicResource PearlSuccessTextBrush}"
+                                                   VerticalAlignment="Center" TextWrapping="Wrap" />
+                                    </StackPanel>
+
+                                    <!-- What to do (or why the main action is off), Keep all, Keep selected. -->
+                                    <DockPanel Margin="0,12,0,0">
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                            <Button Style="{StaticResource PearlBarSecondaryButtonStyle}"
+                                                    Command="{Binding DataContext.KeepAllDuplicatesCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                                                    CommandParameter="{Binding}"
+                                                    IsEnabled="{Binding CanKeepAll}"
+                                                    ToolTip="{x:Static loc:Strings.Duplicates_KeepAllToolTip}"
+                                                    Margin="0,0,10,0">
+                                                <TextBlock Text="{x:Static loc:Strings.Duplicates_KeepAll}" />
+                                            </Button>
+                                            <Button x:Name="KeepSelectedButton"
+                                                    Style="{StaticResource PearlBarPrimaryButtonStyle}"
+                                                    Content="{Binding KeepSelectedText}"
+                                                    Command="{Binding DataContext.KeepSelectedDuplicatesCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                                                    CommandParameter="{Binding}"
+                                                    IsEnabled="{Binding CanKeepSelected}"
+                                                    ToolTip="{Binding KeepSelectedBlockedReason}"
+                                                    ToolTipService.ShowOnDisabled="True" />
+                                        </StackPanel>
+                                        <DockPanel VerticalAlignment="Center">
+                                            <desktop:PearlIcon x:Name="HintIcon" DockPanel.Dock="Left" Kind="Info" Size="16" Foreground="{DynamicResource PearlIconBrush}"
+                                                               VerticalAlignment="Top" Margin="0,1,6,0" />
+                                            <TextBlock x:Name="HintText" Style="{StaticResource PearlCaptionTextStyle}" Text="{Binding HintText}" Foreground="{DynamicResource TextBrush}"
+                                                       TextWrapping="Wrap" Margin="0,0,16,0" />
+                                        </DockPanel>
+                                    </DockPanel>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding IsPicked}" Value="True">
+                            <Setter TargetName="DuplicateGroupCard" Property="Background" Value="{DynamicResource PearlSelectionMatBrush}" />
+                            <Setter TargetName="RowTick" Property="Background" Value="{DynamicResource AccentBrush}" />
+                            <Setter TargetName="RowTick" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                            <Setter TargetName="RowTickMark" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding CanBePicked}" Value="False">
+                            <Setter TargetName="RowTick" Property="Opacity" Value="0.35" />
+                            <Setter TargetName="RowKeepWhy" Property="Foreground" Value="{DynamicResource PearlWarningTextBrush}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding IsExpanded}" Value="True">
+                            <Setter TargetName="RowChangeCaret" Property="RenderTransform">
+                                <Setter.Value>
+                                    <RotateTransform Angle="180" />
+                                </Setter.Value>
+                            </Setter>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding IsFocused}" Value="True">
+                            <Setter TargetName="DuplicateGroupCard" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding IsHintWarning}" Value="True">
+                            <Setter TargetName="HintIcon" Property="Foreground" Value="{DynamicResource PearlWarningTextBrush}" />
+                            <Setter TargetName="HintText" Property="Foreground" Value="{DynamicResource PearlWarningTextBrush}" />
+                        </DataTrigger>
+                    </DataTemplate.Triggers>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+        </Border>
+
+        <!-- T180: while groups are ticked, a dark bar at the bottom: what goes, Clear selection, Remove N copies…; while they
+             go, how far and Stop. -->
+        <Border x:Name="DuplicateBulkBar" Grid.Row="4" VerticalAlignment="Bottom" Margin="16,0,28,14" CornerRadius="16" Padding="20,10,12,10"
+                Background="{DynamicResource PearlBulkBarBrush}" Effect="{DynamicResource PearlSoftShadow}"
+                Visibility="{Binding IsDuplicateBarVisible, Converter={StaticResource BoolToVisibility}}">
+            <Grid>
+                <DockPanel Visibility="{Binding IsNotRemovingPickedDuplicates, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="BulkClear" Style="{StaticResource DuplicateBarGhostButtonStyle}" Command="{Binding ClearDuplicatePicksCommand}" Margin="0,0,10,0">
+                            <TextBlock Text="{x:Static loc:Strings.Duplicates_BulkClear}" Foreground="{DynamicResource PearlBulkBarTextBrush}" />
+                        </Button>
+                        <Button x:Name="BulkRemove" Style="{StaticResource PearlDangerSolidButtonStyle}" Command="{Binding RemovePickedDuplicatesCommand}"
+                                Content="{Binding RemovePickedDuplicatesText}" />
+                    </StackPanel>
+                    <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,16,0">
+                        <Run x:Name="BulkTitle" Text="{Binding PickedDuplicatesTitle, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource PearlBulkBarTextBrush}" />
+                        <Run x:Name="BulkDetail" Text="{Binding PickedDuplicatesDetail, Mode=OneWay}" Foreground="{DynamicResource PearlBulkBarMutedTextBrush}" />
+                    </TextBlock>
+                </DockPanel>
+                <DockPanel Visibility="{Binding IsRemovingPickedDuplicates, Converter={StaticResource BoolToVisibility}}">
+                    <Button x:Name="BulkStop" DockPanel.Dock="Right" Style="{StaticResource DuplicateBarGhostButtonStyle}" Command="{Binding StopPickedRemovalCommand}">
+                        <TextBlock Text="{x:Static loc:Strings.Duplicates_BulkStop}" Foreground="{DynamicResource PearlBulkBarTextBrush}" />
+                    </Button>
+                    <TextBlock x:Name="BulkProgress" Style="{StaticResource PearlUiStrongTextStyle}" Text="{Binding PickedRemovalProgressText}"
+                               Foreground="{DynamicResource PearlBulkBarTextBrush}" VerticalAlignment="Center" Margin="0,0,16,0" />
+                </DockPanel>
+            </Grid>
+        </Border>
+
+        <!-- Before the first check has found anything. -->
+        <Border x:Name="DuplicatesFirstCheck" Grid.Row="4" VerticalAlignment="Top" Margin="0,0,12,0" Padding="24,36" CornerRadius="14"
+                Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource SoftBorderBrush}" BorderThickness="1"
+                Visibility="{Binding IsDuplicateFirstCheckVisible, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel HorizontalAlignment="Center" MaxWidth="520">
+                <Border Width="64" Height="64" CornerRadius="32" Background="{DynamicResource PearlChoiceSelectedBrush}" HorizontalAlignment="Center">
+                    <desktop:PearlIcon Kind="Clock" Size="24" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <TextBlock Style="{StaticResource PearlCardTitleStyle}" Text="{x:Static loc:Strings.Duplicates_Checking}" HorizontalAlignment="Center" Margin="0,14,0,0" />
+                <TextBlock Style="{StaticResource PearlBodyTextStyle}"
+                           Text="{x:Static loc:Strings.Duplicates_FirstCheckBody}"
+                           Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,6,0,0" />
+                <WrapPanel HorizontalAlignment="Center" Margin="0,16,0,0">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,18,0">
+                        <desktop:PearlIcon Kind="Privacy" Size="16" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <TextBlock Style="{StaticResource PearlCaptionTextStyle}" Text="{x:Static loc:Strings.Duplicates_FilesOnlyRead}" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <desktop:PearlIcon Kind="Lock" Size="16" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <TextBlock Style="{StaticResource PearlCaptionTextStyle}" Text="{x:Static loc:Strings.Duplicates_NothingRemovedUnlessChosen}" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- No exact duplicates. -->
+        <Border x:Name="DuplicatesEmpty" Grid.Row="4" VerticalAlignment="Top" Margin="0,0,12,0" Padding="24,36" CornerRadius="14"
+                Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource SoftBorderBrush}" BorderThickness="1"
+                Visibility="{Binding IsDuplicateEmptyVisible, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel HorizontalAlignment="Center" MaxWidth="460">
+                <Border Width="64" Height="64" CornerRadius="32" Background="{DynamicResource PearlSuccessChipBrush}" HorizontalAlignment="Center">
+                    <desktop:PearlIcon Kind="CheckCircle" Variant="Fill" Size="40" Foreground="{DynamicResource PearlSuccessTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <TextBlock Style="{StaticResource PearlCardTitleStyle}" Text="{x:Static loc:Strings.Duplicates_NothingToTidy}" HorizontalAlignment="Center" Margin="0,14,0,0" />
+                <TextBlock x:Name="DuplicatesEmptyText" Style="{StaticResource PearlBodyTextStyle}" Text="{Binding DuplicateEmptyText}" Foreground="{DynamicResource MutedBrush}"
+                           HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,6,0,0" />
+                <Button Style="{StaticResource PearlBarSecondaryButtonStyle}" Command="{Binding CheckDuplicatesAgainCommand}" HorizontalAlignment="Center" Margin="0,18,0,0">
+                    <TextBlock Text="{x:Static loc:Strings.Duplicates_CheckAgain}" />
+                </Button>
+            </StackPanel>
+        </Border>
+
+        <!-- The chosen filter has no groups (others do). -->
+        <Border Grid.Row="4" VerticalAlignment="Top" Margin="0,0,12,0" Padding="24,28" CornerRadius="14"
+                Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource SoftBorderBrush}" BorderThickness="1"
+                Visibility="{Binding IsDuplicateFilterEmptyVisible, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel HorizontalAlignment="Center">
+                <TextBlock Style="{StaticResource PearlCardTitleStyle}" Text="{x:Static loc:Strings.Duplicates_NoGroupsHere}" HorizontalAlignment="Center" />
+                <Button Style="{StaticResource PearlLinkButtonStyle}" Command="{Binding SetDuplicateFilterCommand}"
+                        CommandParameter="{x:Static storage:DuplicateGroupFilter.All}" HorizontalAlignment="Center" Margin="0,8,0,0">
+                    <TextBlock Text="{x:Static loc:Strings.Duplicates_ShowAllGroups}" />
+                </Button>
+            </StackPanel>
+        </Border>
+        <!-- T129: what Pearl looks for, said once, small, under the list; T185: the rest is on Similar photos (a link). -->
+        <WrapPanel x:Name="DuplicatesOnlyExactNote" Grid.Row="5" Margin="2,4,12,6" Visibility="{Binding HasDuplicateGroups, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock Style="{StaticResource PearlCaptionTextStyle}" Text="{x:Static loc:Strings.Duplicates_OnlyExactNote}"
+                       Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,4,0" />
+            <Button x:Name="DuplicatesSimilarLink" Style="{StaticResource PearlTextLinkButtonStyle}" Command="{Binding NavigateCommand}"
+                    CommandParameter="{x:Static desktop:LibraryShellViewModel.SimilarPage}" VerticalAlignment="Center"
+                    ToolTip="{x:Static loc:Strings.Similar_NavTip}">
+                <TextBlock Style="{StaticResource PearlCaptionStrongTextStyle}" Text="{x:Static loc:Strings.Similar_Nav}" TextWrapping="NoWrap"
+                           Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" />
+            </Button>
+        </WrapPanel>
+    </Grid>
+</UserControl>

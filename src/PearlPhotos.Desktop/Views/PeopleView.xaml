@@ -1,0 +1,889 @@
+﻿<UserControl x:Class="PearlPhotos.Desktop.Views.PeopleView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:desktop="clr-namespace:PearlPhotos.Desktop"
+             xmlns:loc="clr-namespace:PearlPhotos.Core.Localization;assembly=PearlPhotos.Core"
+             Background="Transparent"
+             UseLayoutRounding="True"
+             SnapsToDevicePixels="True"
+             Focusable="True">
+    <!-- T206 (D60, mock T194): People. Off: what it does and "Turn on". On: the first look's progress, the people (favorites in
+         the person's order, everyone by photos, without a name), a person's page, "Review N", the two rebuilds. Lists are
+         virtualized rows; faces load only when on screen. -->
+    <UserControl.Resources>
+        <desktop:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibilityConverter" />
+        <desktop:AllTrueToVisibilityConverter x:Key="AllTrueToVisibilityConverter" />
+        <Style x:Key="PeopleStatNumberStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource PearlUiStrongTextStyle}">
+            <Setter Property="FontFamily" Value="{DynamicResource PearlHeadingFontFamily}" />
+            <Setter Property="FontSize" Value="{StaticResource PearlFontSizeStatNumber}" />
+            <Setter Property="LineHeight" Value="28" />
+            <Setter Property="Foreground" Value="{DynamicResource HighTextBrush}" />
+            <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
+        </Style>
+        <Style x:Key="PeopleStatLabelStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource PearlCaptionTextStyle}">
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+        </Style>
+        <Style x:Key="PeopleCardStyle" TargetType="{x:Type Border}">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource PearlCardBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12" />
+        </Style>
+        <Style x:Key="PeopleBigTitleStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource PearlUiStrongTextStyle}">
+            <Setter Property="FontFamily" Value="{DynamicResource PearlHeadingFontFamily}" />
+            <Setter Property="FontSize" Value="{StaticResource PearlFontSizeSectionTitle}" />
+            <Setter Property="LineHeight" Value="24" />
+            <Setter Property="Foreground" Value="{DynamicResource HighTextBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style x:Key="PeopleKeyStyle" TargetType="{x:Type Border}">
+            <Setter Property="BorderBrush" Value="{DynamicResource PearlCardBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="5" />
+            <Setter Property="Padding" Value="5,0" />
+            <Setter Property="Margin" Value="6,0,0,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <!-- A round face (the picture loads when shown; a person sign until then). -->
+        <DataTemplate x:Key="RoundFaceTemplate">
+            <Grid>
+                <Ellipse Fill="{DynamicResource PearlPlaceholderBrush}" />
+                <desktop:PearlIcon Kind="People" Size="24" Foreground="{DynamicResource PlaceholderTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <Ellipse>
+                    <Ellipse.Fill>
+                        <ImageBrush ImageSource="{Binding Image}" Stretch="UniformToFill" />
+                    </Ellipse.Fill>
+                </Ellipse>
+            </Grid>
+        </DataTemplate>
+
+        <!-- A person's card. -->
+        <DataTemplate x:Key="PersonCardTemplate">
+            <Button x:Name="PersonCard" Width="148" Margin="0,0,12,14" Padding="10" Cursor="Hand" AllowDrop="True" Tag="{Binding}"
+                    Command="{Binding DataContext.OpenPersonCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" CommandParameter="{Binding}"
+                    AutomationProperties.Name="{Binding DisplayName}" PreviewMouseLeftButtonDown="Card_PreviewMouseLeftButtonDown" PreviewMouseMove="Card_PreviewMouseMove"
+                    Drop="Card_Drop" DragOver="Card_DragOver">
+                <Button.Template>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="Back" CornerRadius="14" Background="Transparent" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Back" Property="Background" Value="{DynamicResource PearlToolbarButtonHoverBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Button.Template>
+                <Button.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem Header="{x:Static loc:Strings.People_Open}" Click="OpenCard_Click" />
+                        <MenuItem Header="{x:Static loc:Strings.People_NameAndBirthday}" Click="RenameCard_Click" />
+                        <MenuItem Header="{x:Static loc:Strings.People_ToggleFavorite}" Click="FavoriteCard_Click" />
+                        <Separator />
+                        <MenuItem Header="{x:Static loc:Strings.People_Hide}" Click="HideCard_Click" Visibility="{Binding IsHidden, Converter={StaticResource InverseBoolToVisibilityConverter}}" />
+                        <MenuItem Header="{x:Static loc:Strings.People_Unhide}" Click="UnhideCard_Click" Visibility="{Binding IsHidden, Converter={StaticResource BoolToVisibility}}" />
+                    </ContextMenu>
+                </Button.ContextMenu>
+                <StackPanel>
+                    <Grid Width="112" Height="112">
+                        <ContentControl Content="{Binding Face}" ContentTemplate="{StaticResource RoundFaceTemplate}" Focusable="False" />
+                        <Border Width="26" Height="26" CornerRadius="13" HorizontalAlignment="Right" VerticalAlignment="Top" Background="{DynamicResource SurfaceBrush}"
+                                Visibility="{Binding IsFavorite, Converter={StaticResource BoolToVisibility}}" ToolTip="{x:Static loc:Strings.People_InFavorites}">
+                            <desktop:PearlIcon Kind="Star" Variant="Fill" Size="16" Foreground="{DynamicResource AccentBrush}" />
+                        </Border>
+                        <desktop:PearlIcon Kind="DragHandle" Size="16" HorizontalAlignment="Left" VerticalAlignment="Top" Foreground="{DynamicResource MutedBrush}"
+                                           Visibility="{Binding IsFavorite, Converter={StaticResource BoolToVisibility}}" ToolTip="{x:Static loc:Strings.People_FavoritesHint}" />
+                    </Grid>
+                    <TextBlock Text="{Binding DisplayName}" Margin="0,8,0,0" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" TextAlignment="Center"
+                               Style="{StaticResource PearlUiStrongTextStyle}" Foreground="{DynamicResource HighTextBrush}" Visibility="{Binding HasName, Converter={StaticResource BoolToVisibility}}" />
+                    <Button Margin="0,6,0,0" HorizontalAlignment="Center" Style="{StaticResource PearlLinkButtonStyle}" Padding="2,0" Click="RenameCard_Click"
+                            Visibility="{Binding HasName, Converter={StaticResource InverseBoolToVisibilityConverter}}">
+                        <TextBlock Text="{x:Static loc:Strings.People_AddName}" />
+                    </Button>
+                    <TextBlock Text="{Binding PhotosText}" HorizontalAlignment="Center" Style="{StaticResource PearlCaptionTextStyle}" Foreground="{DynamicResource MutedBrush}"
+                               Typography.NumeralAlignment="Tabular" />
+                </StackPanel>
+            </Button>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type desktop:PeopleHeaderRow}">
+            <StackPanel Orientation="Horizontal" Margin="2,10,0,10">
+                <TextBlock Text="{Binding Title}" Style="{StaticResource PearlUiStrongTextStyle}" Foreground="{DynamicResource HighTextBrush}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Hint}" Margin="10,0,0,0" Style="{StaticResource PearlCaptionTextStyle}" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" />
+            </StackPanel>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type desktop:PeopleCardRow}">
+            <ItemsControl ItemsSource="{Binding Cards}" ItemTemplate="{StaticResource PersonCardTemplate}" Focusable="False">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+            </ItemsControl>
+        </DataTemplate>
+
+        <!-- A person's page: a month's title, or a row of photos. -->
+        <DataTemplate DataType="{x:Type desktop:PersonMonthRow}">
+            <DockPanel Margin="2,12,8,8">
+                <TextBlock DockPanel.Dock="Right" Text="{Binding Count}" Style="{StaticResource PearlCaptionTextStyle}" Foreground="{DynamicResource MutedBrush}" Typography.NumeralAlignment="Tabular" />
+                <TextBlock Text="{Binding Title}" Style="{StaticResource PearlUiStrongTextStyle}" Foreground="{DynamicResource HighTextBrush}" />
+            </DockPanel>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type desktop:PersonTileRow}">
+            <ItemsControl ItemsSource="{Binding Tiles}" Focusable="False">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button x:Name="PersonPhoto" Width="124" Height="124" Margin="0,0,6,6" Padding="0" Cursor="Hand" Tag="{Binding}"
+                                ToolTip="{Binding ToolTipText}" AutomationProperties.Name="{Binding OriginalFilename}"
+                                Command="{Binding DataContext.OpenPersonPhotoCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" CommandParameter="{Binding}">
+                            <Button.Template>
+                                <ControlTemplate TargetType="{x:Type Button}">
+                                    <Border CornerRadius="8" Background="{DynamicResource PearlPlaceholderBrush}" ClipToBounds="True">
+                                        <Grid>
+                                            <Border CornerRadius="8">
+                                                <Border.Background>
+                                                    <ImageBrush ImageSource="{Binding ThumbnailImage}" Stretch="UniformToFill" />
+                                                </Border.Background>
+                                            </Border>
+                                            <Border CornerRadius="4" Padding="4,1" Margin="0,0,4,4" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                                    Background="{StaticResource PearlTileDurationBrush}" Visibility="{Binding HasDuration, Converter={StaticResource BoolToVisibility}}">
+                                                <TextBlock Text="{Binding DurationDisplay}" Style="{StaticResource PearlTileBadgeTextStyle}" Foreground="{StaticResource PearlTileDurationTextBrush}" />
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                </ControlTemplate>
+                            </Button.Template>
+                            <Button.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="{x:Static loc:Strings.People_Open}" Click="OpenPhoto_Click" />
+                                    <MenuItem Header="{x:Static loc:Strings.People_MakeCover}" Click="MakeCover_Click" />
+                                    <Separator />
+                                    <MenuItem x:Name="NotThemItem" Click="NotThem_Click" Loaded="NotThemItem_Loaded" />
+                                </ContextMenu>
+                            </Button.ContextMenu>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <desktop:PageHeader Grid.Row="0" Icon="People" Title="{x:Static loc:Strings.MainSidebar_People}" Subtitle="{Binding Subtitle}">
+            <desktop:PageHeader.Actions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <!-- All people / Review N (D60: a tab of People; Review only after the first look). -->
+                    <Border x:Name="PeopleTabs" Style="{StaticResource PearlSettingsSegmentTrackStyle}" Margin="0,0,10,0"
+                            Visibility="{Binding IsListOrReview, Converter={StaticResource BoolToVisibility}}">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton x:Name="PeopleAllTab" GroupName="PeopleTabs" Style="{StaticResource PearlSegmentRadioStyle}" IsChecked="{Binding IsList, Mode=OneWay}" Command="{Binding ShowListCommand}">
+                                <StackPanel Orientation="Horizontal">
+                                    <desktop:PearlIcon Kind="People" Size="16" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="{x:Static loc:Strings.People_AllTab}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton x:Name="PeopleReviewTab" GroupName="PeopleTabs" Style="{StaticResource PearlSegmentRadioStyle}" IsChecked="{Binding IsReview, Mode=OneWay}" Command="{Binding ShowReviewCommand}"
+                                         ToolTip="{x:Static loc:Strings.People_ReviewTip}" ToolTipService.ShowOnDisabled="True">
+                                <StackPanel Orientation="Horizontal">
+                                    <desktop:PearlIcon Kind="ScanFace" Size="16" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding ReviewTabText}" VerticalAlignment="Center" Typography.NumeralAlignment="Tabular" />
+                                </StackPanel>
+                            </RadioButton>
+                        </StackPanel>
+                    </Border>
+                    <Button x:Name="PeopleRebuildButton" Style="{StaticResource PearlToolbarButtonStyle}" Command="{Binding OpenRebuildCommand}"
+                            Visibility="{Binding IsListOrReview, Converter={StaticResource BoolToVisibility}}">
+                        <StackPanel Orientation="Horizontal">
+                            <desktop:PearlIcon Kind="Rebuild" Size="16" Margin="0,0,7,0" VerticalAlignment="Center" />
+                            <TextBlock Text="{x:Static loc:Strings.People_RebuildButton}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </desktop:PageHeader.Actions>
+        </desktop:PageHeader>
+
+        <!-- Lines above the content: a notice, a rebuild's result or offer, the face search's progress. -->
+        <StackPanel Grid.Row="1" Margin="24,0,24,0">
+            <Border x:Name="PeopleNotice" Style="{StaticResource PeopleCardStyle}" Padding="14,10" Margin="0,0,0,10" Visibility="{Binding HasNotice, Converter={StaticResource BoolToVisibility}}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Width="26" Height="26" Style="{StaticResource PearlTopbarIconButtonStyle}" Click="DismissNotice_Click" ToolTip="{x:Static loc:Strings.Common_Close}">
+                        <desktop:PearlIcon Kind="Close" Size="16" />
+                    </Button>
+                    <desktop:PearlIcon Kind="Info" Size="16" Foreground="{DynamicResource AccentBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Notice}" Style="{StaticResource PearlUiTextStyle}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </DockPanel>
+            </Border>
+            <Border x:Name="PeopleRebuildResult" Style="{StaticResource PeopleCardStyle}" Padding="14,10" Margin="0,0,0,10" Visibility="{Binding HasRebuildResult, Converter={StaticResource BoolToVisibility}}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Width="26" Height="26" Style="{StaticResource PearlTopbarIconButtonStyle}" Command="{Binding DismissRebuildResultCommand}" ToolTip="{x:Static loc:Strings.Common_Close}">
+                        <desktop:PearlIcon Kind="Close" Size="16" />
+                    </Button>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource PearlAccentButtonStyle}" Command="{Binding ShowReviewCommand}" Margin="10,0"
+                            Visibility="{Binding RebuildResultHasReview, Converter={StaticResource BoolToVisibility}}" Content="{Binding RebuildReviewText}" />
+                    <desktop:PearlIcon Kind="CheckCircle" Size="16" Foreground="{DynamicResource PearlSuccessTextBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding RebuildResult}" Style="{StaticResource PearlUiTextStyle}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </DockPanel>
+            </Border>
+            <Border x:Name="PeopleRebuildSuggestion" Style="{StaticResource PeopleCardStyle}" Padding="14,10" Margin="0,0,0,10" Visibility="{Binding IsRebuildSuggested, Converter={StaticResource BoolToVisibility}}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource PearlLinkButtonStyle}" Command="{Binding DismissRebuildSuggestionCommand}" Content="{x:Static loc:Strings.People_Later}" Margin="8,0,0,0" />
+                    <Button DockPanel.Dock="Right" Style="{StaticResource PearlToolbarButtonStyle}" Command="{Binding RebuildCommand}" Margin="10,0,0,0">
+                        <StackPanel Orientation="Horizontal">
+                            <desktop:PearlIcon Kind="Rebuild" Size="16" Margin="0,0,7,0" VerticalAlignment="Center" />
+                            <TextBlock Text="{x:Static loc:Strings.People_RebuildNow}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <desktop:PearlIcon Kind="Rebuild" Size="16" Foreground="{DynamicResource AccentBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding RebuildSuggestionText}" Style="{StaticResource PearlUiTextStyle}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </DockPanel>
+            </Border>
+            <Border x:Name="PeopleRebuilding" Style="{StaticResource PeopleCardStyle}" Padding="14,10" Margin="0,0,0,10" Visibility="{Binding IsRebuilding, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel>
+                    <TextBlock Text="{x:Static loc:Strings.People_Rebuilding}" Style="{StaticResource PearlUiStrongTextStyle}" Foreground="{DynamicResource HighTextBrush}" />
+                    <ProgressBar IsIndeterminate="True" Height="6" Margin="0,8,0,0" Style="{StaticResource PearlHealthProgressStyle}" />
+                </StackPanel>
+            </Border>
+            <!-- The face search: "checked N of M", pause, the battery's pause, the import's wait. -->
+            <Border x:Name="PeopleSearchPanel" Style="{StaticResource PeopleCardStyle}" Padding="16,12" Margin="0,0,0,12">
+                <Border.Visibility>
+                    <MultiBinding Converter="{StaticResource AllTrueToVisibilityConverter}">
+                        <Binding Path="IsSearching" />
+                        <Binding Path="IsList" />
+                    </MultiBinding>
+                </Border.Visibility>
+                <StackPanel>
+                    <DockPanel>
+                        <Button x:Name="PeoplePause" DockPanel.Dock="Right" Style="{StaticResource PearlToolbarButtonStyle}" Command="{Binding PauseCommand}" Visibility="{Binding IsRunning, Converter={StaticResource BoolToVisibility}}">
+                            <StackPanel Orientation="Horizontal">
+                                <desktop:PearlIcon Kind="Pause" Size="16" Margin="0,0,7,0" VerticalAlignment="Center" />
+                                <TextBlock Text="{x:Static loc:Strings.People_Pause}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="PeopleResume" DockPanel.Dock="Right" Style="{StaticResource PearlAccentButtonStyle}" Command="{Binding ResumeCommand}" Visibility="{Binding IsPaused, Converter={StaticResource BoolToVisibility}}">
+                            <StackPanel Orientation="Horizontal">
+                                <desktop:PearlIcon Kind="Play" Size="16" Margin="0,0,7,0" VerticalAlignment="Center" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                <TextBlock Text="{x:Static loc:Strings.People_Resume}" VerticalAlignment="Center" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                            </StackPanel>
+                        </Button>
+                        <WrapPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding SearchTitle}" Style="{StaticResource PearlUiStrongTextStyle}" Foreground="{DynamicResource HighTextBrush}" Margin="0,0,12,0" />
+                            <TextBlock x:Name="PeopleProgressText" Text="{Binding ProgressText}" Style="{StaticResource PearlCaptionTextStyle}" Foreground="{DynamicResource MutedBrush}" Typography.NumeralAlignment="Tabular" VerticalAlignment="Center" />
+                        </WrapPanel>
+                    </DockPanel>
+                    <ProgressBar Height="6" Margin="0,10,0,8" Minimum="0" Maximum="1" Value="{Binding Progress, Mode=OneWay}" Style="{StaticResource PearlHealthProgressStyle}" />
+                    <DockPanel>
+                        <desktop:PearlIcon Kind="Battery" Size="16" Foreground="{DynamicResource PearlWarningTextBrush}" Margin="0,0,6,0" VerticalAlignment="Center"
+                                           Visibility="{Binding IsOnBattery, Converter={StaticResource BoolToVisibility}}" />
+                        <desktop:PearlIcon Kind="Pause" Size="16" Foreground="{DynamicResource PearlWarningTextBrush}" Margin="0,0,6,0" VerticalAlignment="Center"
+                                           Visibility="{Binding IsBackgroundPaused, Converter={StaticResource BoolToVisibility}}" />
+                        <TextBlock x:Name="PeopleStateText" Text="{Binding StateText}" Style="{StaticResource PearlCaptionTextStyle}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <Grid Grid.Row="2">
+            <!-- 1. Off. -->
+            <ScrollViewer x:Name="PeopleOffView" VerticalScrollBarVisibility="Auto" Focusable="False" Visibility="{Binding IsOff, Converter={StaticResource BoolToVisibility}}">
+                <Border Style="{StaticResource PeopleCardStyle}" Margin="24,0,24,24" Padding="28,24" VerticalAlignment="Top">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <!-- Three faces side by side (circles), the front one with People's sign: an illustration, no icon scaled. -->
+                        <Grid Width="200" Height="180" VerticalAlignment="Top" Margin="0,0,32,0">
+                            <Ellipse Width="96" Height="96" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,16,0,0" Fill="{DynamicResource PearlSegmentChosenBrush}" />
+                            <Ellipse Width="96" Height="96" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,16,0,0" Fill="{DynamicResource PearlSegmentChosenBrush}" Opacity="0.7" />
+                            <Ellipse Width="120" Height="120" HorizontalAlignment="Center" VerticalAlignment="Bottom" Fill="{DynamicResource AccentBrush}" Opacity="0.18" />
+                            <Ellipse Width="120" Height="120" HorizontalAlignment="Center" VerticalAlignment="Bottom" Stroke="{DynamicResource AccentBrush}" StrokeThickness="2" />
+                            <desktop:PearlIcon Kind="People" Variant="Fill" Size="24" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,48" />
+                        </Grid>
+                        <StackPanel Grid.Column="1" MaxWidth="720" HorizontalAlignment="Left">
+                            <TextBlock x:Name="PeopleOffTitle" Text="{x:Static loc:Strings.People_OffTitle}" Style="{StaticResource PeopleBigTitleStyle}" />
+                            <TextBlock Text="{x:Static loc:Strings.People_OffText}" Style="{StaticResource PearlBodyTextStyle}" TextWrapping="Wrap" Margin="0,8,0,16" />
+                            <DockPanel Margin="0,0,0,12">
+                                <desktop:PearlIcon Kind="Lock" Size="20" Foreground="{DynamicResource AccentBrush}" Margin="0,0,12,0" VerticalAlignment="Top" />
+                                <StackPanel>
+                                    <TextBlock Text="{x:Static loc:Strings.People_OffPrivateTitle}" Style="{StaticResource PearlUiStrongTextStyle}" Foreground="{DynamicResource HighTextBrush}" />
+                                    <TextBlock Text="{x:Static loc:Strings.People_OffPrivateText}" Style="{StaticResource PearlUiTextStyle}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </DockPanel>
+                            <DockPanel Margin="0,0,0,12">
+                                <desktop:PearlIcon Kind="Clock" Size="20" Foreground="{DynamicResource AccentBrush}" Margin="0,0,12,0" VerticalAlignment="Top" />
+                                <StackPanel>
+                                    <TextBlock Text="{x:Static loc:Strings.People_OffTimeTitle}" Style="{StaticResource PearlUiStrongTextStyle}" Foreground="{DynamicResource HighTextBrush}" />
+                                    <TextBlock x:Name="PeopleEstimate" Text="{Binding EstimateText}" Style="{StaticResource PearlUiTextStyle}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </DockPanel>
+                            <DockPanel Margin="0,0,0,12">
+                                <desktop:PearlIcon Kind="Pause" Size="20" Foreground="{DynamicResource AccentBrush}" Margin="0,0,12,0" VerticalAlignment="Top" />
+                                <StackPanel>
+                                    <TextBlock Text="{x:Static loc:Strings.People_OffPauseTitle}" Style="{StaticResource PearlUiStrongTextStyle}" Foreground="{DynamicResource HighTextBrush}" />
+                                    <TextBlock Text="{x:Static loc:Strings.People_OffPauseText}" Style="{StaticResource PearlUiTextStyle}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </DockPanel>
+                            <DockPanel Margin="0,0,0,18">
+                                <desktop:PearlIcon Kind="FolderImport" Size="20" Foreground="{DynamicResource AccentBrush}" Margin="0,0,12,0" VerticalAlignment="Top" />
+                                <StackPanel>
+                                    <TextBlock Text="{x:Static loc:Strings.People_OffNewTitle}" Style="{StaticResource PearlUiStrongTextStyle}" Foreground="{DynamicResource HighTextBrush}" />
+                                    <TextBlock Text="{x:Static loc:Strings.People_OffNewText}" Style="{StaticResource PearlUiTextStyle}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </DockPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <Button x:Name="PeopleEnable" Style="{StaticResource PearlAccentButtonStyle}" Command="{Binding EnableCommand}" Margin="0,0,10,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <desktop:PearlIcon Kind="People" Size="16" Margin="0,0,7,0" VerticalAlignment="Center" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                        <TextBlock Text="{x:Static loc:Strings.People_Enable}" VerticalAlignment="Center" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource PearlToolbarButtonStyle}" Command="{Binding NotNowCommand}" Content="{x:Static loc:Strings.People_NotNow}" />
+                            </StackPanel>
+                            <TextBlock Text="{x:Static loc:Strings.People_OffSettingsHint}" Style="{StaticResource PearlCaptionTextStyle}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,12,0,0" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </ScrollViewer>
+
+            <!-- 2. The list (and the hidden people). -->
+            <Grid x:Name="PeopleListView">
+                <Grid.Style>
+                    <Style TargetType="{x:Type Grid}">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsList}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+                            <DataTrigger Binding="{Binding IsHidden}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Border x:Name="PeopleStats" Style="{StaticResource PeopleCardStyle}" Margin="24,0,24,12" Padding="16,9" Visibility="{Binding IsList, Converter={StaticResource BoolToVisibility}}">
+                    <WrapPanel>
+                        <StackPanel Margin="0,0,34,0">
+                            <TextBlock x:Name="PeopleCountNumber" Style="{StaticResource PeopleStatNumberStyle}" Text="{Binding PeopleNumber}" />
+                            <TextBlock Style="{StaticResource PeopleStatLabelStyle}" Text="{Binding PeopleLabel}" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,34,0">
+                            <TextBlock Style="{StaticResource PeopleStatNumberStyle}" Text="{Binding FacesNumber}" />
+                            <TextBlock Style="{StaticResource PeopleStatLabelStyle}" Text="{Binding FacesLabel}" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,34,0">
+                            <TextBlock Style="{StaticResource PeopleStatNumberStyle}" Text="{Binding NamedNumber}" />
+                            <TextBlock Style="{StaticResource PeopleStatLabelStyle}" Text="{Binding NamedLabel}" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,34,0" Visibility="{Binding IsFirstPass, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock Style="{StaticResource PeopleStatNumberStyle}" Text="{Binding RemainingNumber}" />
+                            <TextBlock Style="{StaticResource PeopleStatLabelStyle}" Text="{x:Static loc:Strings.People_StatRemaining}" />
+                        </StackPanel>
+                        <Button Style="{StaticResource PearlLinkButtonStyle}" Padding="0" Margin="0,0,34,0" Command="{Binding ShowReviewCommand}" HorizontalContentAlignment="Left"
+                                Visibility="{Binding CanReview, Converter={StaticResource BoolToVisibility}}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource PeopleStatNumberStyle}" Text="{Binding ToReviewNumber}" />
+                                <TextBlock Style="{StaticResource PearlCaptionStrongTextStyle}" Text="{Binding ToReviewLabel}" Foreground="{DynamicResource AccentBrush}" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource PearlLinkButtonStyle}" Padding="0" Command="{Binding ShowHiddenCommand}" HorizontalContentAlignment="Left"
+                                Visibility="{Binding HasHidden, Converter={StaticResource BoolToVisibility}}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource PeopleStatNumberStyle}" Text="{Binding HiddenNumber}" />
+                                <TextBlock Style="{StaticResource PearlCaptionStrongTextStyle}" Text="{Binding HiddenLabel}" Foreground="{DynamicResource AccentBrush}" />
+                            </StackPanel>
+                        </Button>
+                    </WrapPanel>
+                </Border>
+                <StackPanel Grid.Row="1" Margin="24,0,24,8">
+                    <Button Style="{StaticResource PearlLinkButtonStyle}" Command="{Binding ShowListCommand}" HorizontalAlignment="Left" Padding="0,2"
+                            Visibility="{Binding IsHidden, Converter={StaticResource BoolToVisibility}}">
+                        <StackPanel Orientation="Horizontal">
+                            <desktop:PearlIcon Kind="ArrowLeft" Size="16" Margin="0,0,6,0" VerticalAlignment="Center" />
+                            <TextBlock Text="{x:Static loc:Strings.People_BackToPeople}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Border x:Name="PeopleNamesTip" Padding="12,8" CornerRadius="10" Background="{DynamicResource PearlSegmentChosenBrush}" Visibility="{Binding ShowNamesNowTip, Converter={StaticResource BoolToVisibility}}">
+                        <DockPanel>
+                            <desktop:PearlIcon Kind="Info" Size="16" Foreground="{DynamicResource AccentBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                            <TextBlock Text="{x:Static loc:Strings.People_NamesNowTip}" Style="{StaticResource PearlUiTextStyle}" TextWrapping="Wrap" />
+                        </DockPanel>
+                    </Border>
+                </StackPanel>
+                <ListBox x:Name="PeopleRows" Grid.Row="2" ItemsSource="{Binding Rows}" Margin="22,0,8,0" Padding="0" BorderThickness="0" Background="Transparent"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                         VirtualizingPanel.ScrollUnit="Pixel" Focusable="False" SizeChanged="Lists_SizeChanged">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="{x:Type ListBoxItem}">
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="{x:Type ListBoxItem}">
+                                        <ContentPresenter />
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                            <Setter Property="Focusable" Value="False" />
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                </ListBox>
+                <Border x:Name="PeopleListEmpty" Grid.Row="2" Style="{StaticResource PeopleCardStyle}" Margin="24,0,24,24" Padding="24,20" VerticalAlignment="Top" HorizontalAlignment="Left" MaxWidth="640"
+                        Visibility="{Binding IsListEmpty, Converter={StaticResource BoolToVisibility}}">
+                    <DockPanel>
+                        <desktop:PearlIcon Kind="People" Size="24" Foreground="{DynamicResource PearlIconLilacBrush}" Margin="0,0,12,0" VerticalAlignment="Top" />
+                        <TextBlock Text="{Binding EmptyText}" Style="{StaticResource PearlUiTextStyle}" TextWrapping="Wrap" />
+                    </DockPanel>
+                </Border>
+            </Grid>
+
+            <!-- 3. A person's page. -->
+            <Grid x:Name="PersonView" Margin="24,0,24,0" Visibility="{Binding IsPerson, Converter={StaticResource BoolToVisibility}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Button x:Name="PersonBack" Style="{StaticResource PearlLinkButtonStyle}" Command="{Binding BackToListCommand}" HorizontalAlignment="Left" Padding="0,2" Margin="0,0,0,10">
+                    <StackPanel Orientation="Horizontal">
+                        <desktop:PearlIcon Kind="ArrowLeft" Size="16" Margin="0,0,6,0" VerticalAlignment="Center" />
+                        <TextBlock Text="{x:Static loc:Strings.MainSidebar_People}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <DockPanel Grid.Row="1" Margin="0,0,0,12">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="PersonFavorite" Style="{StaticResource PearlToolbarButtonStyle}" Command="{Binding TogglePersonFavoriteCommand}" Margin="0,0,8,0">
+                            <StackPanel Orientation="Horizontal">
+                                <desktop:PearlIcon Kind="Star" Size="16" Margin="0,0,7,0" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding PersonFavoriteText}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="PersonMerge" Style="{StaticResource PearlToolbarButtonStyle}" Command="{Binding MergePersonCommand}" Margin="0,0,8,0">
+                            <StackPanel Orientation="Horizontal">
+                                <desktop:PearlIcon Kind="Merge" Size="16" Margin="0,0,7,0" VerticalAlignment="Center" />
+                                <TextBlock Text="{x:Static loc:Strings.People_MergeWith}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="PersonHide" Style="{StaticResource PearlToolbarButtonStyle}" Command="{Binding HidePersonCommand}" ToolTip="{x:Static loc:Strings.People_HideTip}">
+                            <StackPanel Orientation="Horizontal">
+                                <desktop:PearlIcon Kind="EyeSlash" Size="16" Margin="0,0,7,0" VerticalAlignment="Center" />
+                                <TextBlock Text="{x:Static loc:Strings.People_Hide}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                    <Grid Width="72" Height="72" Margin="0,0,16,0">
+                        <ContentControl Content="{Binding PersonFace}" ContentTemplate="{StaticResource RoundFaceTemplate}" Focusable="False" />
+                    </Grid>
+                    <StackPanel VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock x:Name="PersonNameText" Text="{Binding PersonName}" Style="{StaticResource PearlPageTitleStyle}" Foreground="{DynamicResource HighTextBrush}" VerticalAlignment="Center" />
+                            <Button x:Name="PersonRename" Width="30" Height="30" Margin="8,0,0,0" Style="{StaticResource PearlTopbarIconButtonStyle}" Command="{Binding RenamePersonCommand}"
+                                    ToolTip="{x:Static loc:Strings.People_NameAndBirthday}" AutomationProperties.Name="{x:Static loc:Strings.People_NameAndBirthday}" VerticalAlignment="Center">
+                                <desktop:PearlIcon Kind="Pencil" Size="16" />
+                            </Button>
+                        </StackPanel>
+                        <TextBlock Text="{Binding PersonSubtitle}" Style="{StaticResource PearlUiTextStyle}" Foreground="{DynamicResource MutedBrush}" Typography.NumeralAlignment="Tabular" />
+                    </StackPanel>
+                </DockPanel>
+                <Grid Grid.Row="2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="300" />
+                    </Grid.ColumnDefinitions>
+                    <ListBox x:Name="PersonPhotoRows" ItemsSource="{Binding PersonRows}" Padding="0" BorderThickness="0" Background="Transparent"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                             VirtualizingPanel.ScrollUnit="Pixel" Focusable="False" SizeChanged="Lists_SizeChanged">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="{x:Type ListBoxItem}">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="{x:Type ListBoxItem}">
+                                            <ContentPresenter />
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                                <Setter Property="Focusable" Value="False" />
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                    </ListBox>
+                    <ScrollViewer Grid.Column="1" Margin="12,0,0,18" VerticalScrollBarVisibility="Auto" Focusable="False">
+                        <Border Style="{StaticResource PeopleCardStyle}" Padding="16,14" VerticalAlignment="Top">
+                            <StackPanel>
+                                <TextBlock Text="{x:Static loc:Strings.People_Cover}" Style="{StaticResource PearlUiStrongTextStyle}" Foreground="{DynamicResource HighTextBrush}" />
+                                <TextBlock Text="{x:Static loc:Strings.People_CoverHint}" Style="{StaticResource PearlCaptionTextStyle}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,2,0,8" />
+                                <ItemsControl x:Name="PersonCoverChoices" ItemsSource="{Binding CoverFaces}" Focusable="False">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Width="56" Height="56" Margin="0,0,6,6" Padding="0" Cursor="Hand" ToolTip="{x:Static loc:Strings.People_MakeCover}"
+                                                    Command="{Binding DataContext.ChooseCoverCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" CommandParameter="{Binding}">
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="{x:Type Button}">
+                                                        <Grid>
+                                                            <ContentControl Content="{Binding Face}" ContentTemplate="{StaticResource RoundFaceTemplate}" Focusable="False" />
+                                                            <Ellipse x:Name="Ring" Stroke="{DynamicResource AccentBrush}" StrokeThickness="0" />
+                                                        </Grid>
+                                                        <ControlTemplate.Triggers>
+                                                            <DataTrigger Binding="{Binding IsCover}" Value="True"><Setter TargetName="Ring" Property="StrokeThickness" Value="3" /></DataTrigger>
+                                                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Ring" Property="StrokeThickness" Value="2" /></Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Button.Template>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <Border Height="1" Background="{DynamicResource SoftBorderBrush}" Margin="0,8,0,12" />
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" Text="{x:Static loc:Strings.People_Optional}" Style="{StaticResource PearlCaptionTextStyle}" Foreground="{DynamicResource MutedBrush}" />
+                                    <TextBlock Text="{x:Static loc:Strings.People_Birthday}" Style="{StaticResource PearlUiStrongTextStyle}" Foreground="{DynamicResource HighTextBrush}" />
+                                </DockPanel>
+                                <DockPanel Margin="0,6,0,0">
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource PearlLinkButtonStyle}" Command="{Binding RenamePersonCommand}" Content="{x:Static loc:Strings.People_Change}" Padding="0" />
+                                    <desktop:PearlIcon Kind="Cake" Size="16" Margin="0,0,8,0" VerticalAlignment="Center" Foreground="{DynamicResource PearlIconBrush}" />
+                                    <TextBlock x:Name="PersonBirthday" Text="{Binding BirthDateText}" Style="{StaticResource PearlUiTextStyle}" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <TextBlock Text="{x:Static loc:Strings.People_BirthdayHint}" Style="{StaticResource PearlCaptionTextStyle}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                                <Border Height="1" Background="{DynamicResource SoftBorderBrush}" Margin="0,12,0,12" />
+                                <TextBlock Text="{x:Static loc:Strings.People_MostOftenWith}" Style="{StaticResource PearlUiStrongTextStyle}" Foreground="{DynamicResource HighTextBrush}" Margin="0,0,0,6" />
+                                <ItemsControl x:Name="PersonCompanions" ItemsSource="{Binding Companions}" Focusable="False">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Style="{StaticResource PearlLinkButtonStyle}" Padding="0,3" HorizontalContentAlignment="Stretch" HorizontalAlignment="Stretch"
+                                                    Command="{Binding DataContext.OpenTogetherCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" CommandParameter="{Binding}">
+                                                <DockPanel>
+                                                    <Grid Width="34" Height="34" Margin="0,0,10,0">
+                                                        <ContentControl Content="{Binding Face}" ContentTemplate="{StaticResource RoundFaceTemplate}" Focusable="False" />
+                                                    </Grid>
+                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding TogetherText}" Style="{StaticResource PearlCaptionTextStyle}" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Typography.NumeralAlignment="Tabular" />
+                                                    <TextBlock Text="{Binding DisplayName}" Style="{StaticResource PearlUiTextStyle}" Foreground="{DynamicResource HighTextBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                                </DockPanel>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock Text="{x:Static loc:Strings.People_NobodyWith}" Style="{StaticResource PearlCaptionTextStyle}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap">
+                                    <TextBlock.Visibility>
+                                        <Binding Path="HasCompanions" Converter="{StaticResource InverseBoolToVisibilityConverter}" />
+                                    </TextBlock.Visibility>
+                                </TextBlock>
+                                <Button x:Name="PersonOpenAll" Margin="0,14,0,0" HorizontalAlignment="Left" Style="{StaticResource PearlAccentButtonStyle}" Command="{Binding OpenAllPersonPhotosCommand}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <desktop:PearlIcon Kind="Photos" Size="16" Margin="0,0,7,0" VerticalAlignment="Center" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                        <TextBlock Text="{Binding OpenAllPersonText}" VerticalAlignment="Center" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </Border>
+                    </ScrollViewer>
+                </Grid>
+            </Grid>
+
+            <!-- 4. Review. -->
+            <Grid x:Name="ReviewView" Margin="24,0,24,0" Visibility="{Binding IsReview, Converter={StaticResource BoolToVisibility}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <DockPanel Margin="0,0,0,12">
+                    <Border Style="{StaticResource PearlSettingsSegmentTrackStyle}" HorizontalAlignment="Left">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton x:Name="ReviewOneByOne" GroupName="ReviewTab" Style="{StaticResource PearlSegmentRadioStyle}" Content="{x:Static loc:Strings.People_OneByOne}"
+                                         IsChecked="{Binding IsOneByOne, Mode=OneWay}" Command="{Binding SetReviewTabCommand}" CommandParameter="OneByOne" />
+                            <RadioButton x:Name="ReviewGrid" GroupName="ReviewTab" Style="{StaticResource PearlSegmentRadioStyle}" Content="{x:Static loc:Strings.People_AsGrid}"
+                                         IsChecked="{Binding IsGrid, Mode=OneWay}" Command="{Binding SetReviewTabCommand}" CommandParameter="Grid" />
+                            <RadioButton x:Name="ReviewSamePerson" GroupName="ReviewTab" Style="{StaticResource PearlSegmentRadioStyle}" Content="{Binding SamePersonTabText}"
+                                         IsChecked="{Binding IsSamePerson, Mode=OneWay}" Command="{Binding SetReviewTabCommand}" CommandParameter="SamePerson" />
+                        </StackPanel>
+                    </Border>
+                </DockPanel>
+
+                <!-- 4.1 One face at a time. -->
+                <Grid x:Name="ReviewOneByOneView" Grid.Row="1">
+                    <Grid.Style>
+                        <Style TargetType="{x:Type Grid}">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding IsOneByOne}" Value="True" />
+                                        <Condition Binding="{Binding HasCurrentQuestion}" Value="True" />
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </MultiDataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="300" />
+                    </Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource PeopleCardStyle}" Padding="20,18" VerticalAlignment="Top" Margin="0,0,0,18">
+                        <StackPanel>
+                            <TextBlock x:Name="ReviewQuestion" Text="{Binding QuestionText}" Style="{StaticResource PeopleBigTitleStyle}" FontSize="{StaticResource PearlFontSizePageTitle}" LineHeight="30" />
+                            <TextBlock Text="{Binding QuestionHint}" Style="{StaticResource PearlUiTextStyle}" Foreground="{DynamicResource MutedBrush}" Margin="0,2,0,14" />
+                            <Grid Height="280">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="280" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Border CornerRadius="14" ClipToBounds="True" Background="{DynamicResource PearlPlaceholderBrush}">
+                                    <Border CornerRadius="14">
+                                        <Border.Background>
+                                            <ImageBrush x:Name="ReviewLargeFace" ImageSource="{Binding LargeFace}" Stretch="UniformToFill" />
+                                        </Border.Background>
+                                    </Border>
+                                </Border>
+                                <!-- The whole photo with the face's frame (drawn into the picture). -->
+                                <Image x:Name="ReviewContextPhoto" Grid.Column="1" Margin="16,0,0,0" Source="{Binding ContextPhoto}" Stretch="Uniform" HorizontalAlignment="Left" VerticalAlignment="Top"
+                                       RenderOptions.BitmapScalingMode="HighQuality" />
+                            </Grid>
+                            <WrapPanel Margin="0,16,0,0">
+                                <Button x:Name="ReviewYes" Style="{StaticResource PearlAccentButtonStyle}" Command="{Binding YesCommand}" Margin="0,0,8,8">
+                                    <StackPanel Orientation="Horizontal">
+                                        <desktop:PearlIcon Kind="Check" Size="16" Margin="0,0,7,0" VerticalAlignment="Center" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                        <TextBlock Text="{Binding YesText}" VerticalAlignment="Center" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                        <Border Style="{StaticResource PeopleKeyStyle}" BorderBrush="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}">
+                                            <TextBlock Text="{x:Static loc:Strings.People_KeyEnter}" Style="{StaticResource PearlCaptionTextStyle}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                        </Border>
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="ReviewNo" Style="{StaticResource PearlToolbarButtonStyle}" Command="{Binding NoCommand}" Margin="0,0,8,8">
+                                    <StackPanel Orientation="Horizontal">
+                                        <desktop:PearlIcon Kind="Close" Size="16" Margin="0,0,7,0" VerticalAlignment="Center" />
+                                        <TextBlock Text="{x:Static loc:Strings.People_No}" VerticalAlignment="Center" />
+                                        <Border Style="{StaticResource PeopleKeyStyle}"><TextBlock Text="{x:Static loc:Strings.People_KeyDelete}" Style="{StaticResource PearlCaptionTextStyle}" /></Border>
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="ReviewIts" Style="{StaticResource PearlToolbarButtonStyle}" Command="{Binding ItsCommand}" Margin="0,0,8,8">
+                                    <StackPanel Orientation="Horizontal">
+                                        <desktop:PearlIcon Kind="User" Size="16" Margin="0,0,7,0" VerticalAlignment="Center" />
+                                        <TextBlock Text="{x:Static loc:Strings.People_Its}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="ReviewSkip" Style="{StaticResource PearlLinkButtonStyle}" Command="{Binding NextFaceCommand}" Margin="8,0,0,8">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{x:Static loc:Strings.People_Skip}" VerticalAlignment="Center" />
+                                        <desktop:PearlIcon Kind="ArrowRight" Size="16" Margin="6,0,0,0" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                            </WrapPanel>
+                            <DockPanel Margin="0,6,0,0">
+                                <desktop:PearlIcon Kind="Keyboard" Size="16" Foreground="{DynamicResource MutedBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                <TextBlock Text="{x:Static loc:Strings.People_KeysOneByOne}" Style="{StaticResource PearlCaptionTextStyle}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="1" Margin="12,0,0,18" Style="{StaticResource PeopleCardStyle}" Padding="16,14" VerticalAlignment="Top">
+                        <StackPanel>
+                            <TextBlock Text="{x:Static loc:Strings.People_HowPearlKnows}" Style="{StaticResource PearlUiStrongTextStyle}" Foreground="{DynamicResource HighTextBrush}" />
+                            <Grid Width="96" Height="96" HorizontalAlignment="Left" Margin="0,10,0,10">
+                                <ContentControl Content="{Binding QuestionPersonFace}" ContentTemplate="{StaticResource RoundFaceTemplate}" Focusable="False" />
+                            </Grid>
+                            <TextBlock Text="{x:Static loc:Strings.People_YesTeaches}" Style="{StaticResource PearlCaptionTextStyle}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                            <TextBlock Text="{x:Static loc:Strings.People_NoIsFinal}" Style="{StaticResource PearlCaptionTextStyle}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                            <TextBlock Text="{x:Static loc:Strings.People_ItsHint}" Style="{StaticResource PearlCaptionTextStyle}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- 4.2 A grid of 20 faces of one person. -->
+                <Border x:Name="ReviewGridView" Grid.Row="1" Padding="18,16" VerticalAlignment="Top" Margin="0,0,0,18">
+                    <Border.Style>
+                        <Style TargetType="{x:Type Border}" BasedOn="{StaticResource PeopleCardStyle}">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding IsGrid}" Value="True" />
+                                        <Condition Binding="{Binding IsReviewEmpty}" Value="False" />
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </MultiDataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,12">
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding GridTickedText}" Style="{StaticResource PearlUiTextStyle}" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Typography.NumeralAlignment="Tabular" />
+                            <Grid Width="48" Height="48" Margin="0,0,12,0">
+                                <ContentControl Content="{Binding GridPersonFace}" ContentTemplate="{StaticResource RoundFaceTemplate}" Focusable="False" />
+                            </Grid>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock x:Name="ReviewGridTitle" Text="{Binding GridTitle}" Style="{StaticResource PeopleBigTitleStyle}" />
+                                <TextBlock Text="{x:Static loc:Strings.People_GridHint}" Style="{StaticResource PearlCaptionTextStyle}" Foreground="{DynamicResource MutedBrush}" />
+                            </StackPanel>
+                        </DockPanel>
+                        <ItemsControl x:Name="ReviewGridFaces" ItemsSource="{Binding GridFaces}" Focusable="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Width="112" Height="112" Margin="0,0,8,8" Padding="0" Cursor="Hand" ToolTip="{x:Static loc:Strings.People_GridToggleTip}"
+                                            Command="{Binding DataContext.ToggleGridFaceCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" CommandParameter="{Binding}">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="{x:Type Button}">
+                                                <Grid>
+                                                    <Border x:Name="Face" CornerRadius="10" Background="{DynamicResource PearlPlaceholderBrush}">
+                                                        <Border CornerRadius="10">
+                                                            <Border.Background>
+                                                                <ImageBrush ImageSource="{Binding Face.Image}" Stretch="UniformToFill" />
+                                                            </Border.Background>
+                                                        </Border>
+                                                    </Border>
+                                                    <Border x:Name="Current" CornerRadius="10" BorderBrush="White" BorderThickness="0" />
+                                                    <Border x:Name="Tick" Width="24" Height="24" CornerRadius="12" Margin="6" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                                            Background="{DynamicResource PearlSuccessTextBrush}" BorderBrush="White" BorderThickness="1.5">
+                                                        <desktop:PearlIcon Kind="Check" Size="16" Foreground="White" />
+                                                    </Border>
+                                                </Grid>
+                                                <ControlTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding IsTicked}" Value="False">
+                                                        <Setter TargetName="Tick" Property="Background" Value="{DynamicResource DialogScrimBrush}" />
+                                                        <Setter TargetName="Face" Property="Opacity" Value="0.45" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                                        <Setter TargetName="Current" Property="BorderThickness" Value="3" />
+                                                    </DataTrigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <WrapPanel Margin="0,8,0,0">
+                            <Button x:Name="ReviewGridConfirm" Style="{StaticResource PearlAccentButtonStyle}" Command="{Binding ConfirmGridCommand}" Margin="0,0,8,8">
+                                <StackPanel Orientation="Horizontal">
+                                    <desktop:PearlIcon Kind="Check" Size="16" Margin="0,0,7,0" VerticalAlignment="Center" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                    <TextBlock Text="{Binding GridConfirmText}" VerticalAlignment="Center" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                    <Border Style="{StaticResource PeopleKeyStyle}" BorderBrush="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}">
+                                        <TextBlock Text="{x:Static loc:Strings.People_KeyEnter}" Style="{StaticResource PearlCaptionTextStyle}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                    </Border>
+                                </StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource PearlToolbarButtonStyle}" Command="{Binding NextGridCommand}" Content="{x:Static loc:Strings.People_NextPerson}" Margin="0,0,8,8" />
+                        </WrapPanel>
+                        <TextBlock Text="{x:Static loc:Strings.People_GridUntickedHint}" Style="{StaticResource PearlCaptionTextStyle}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
+                        <DockPanel Margin="0,8,0,0">
+                            <desktop:PearlIcon Kind="Keyboard" Size="16" Foreground="{DynamicResource MutedBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                            <TextBlock Text="{x:Static loc:Strings.People_KeysGrid}" Style="{StaticResource PearlCaptionTextStyle}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- 4.3 "Is this one person?". -->
+                <ScrollViewer x:Name="ReviewSamePersonView" Grid.Row="1" VerticalScrollBarVisibility="Auto" Focusable="False" Visibility="{Binding IsSamePerson, Converter={StaticResource BoolToVisibility}}">
+                    <ItemsControl ItemsSource="{Binding SamePeople}" Focusable="False">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource PeopleCardStyle}" Padding="16,14" Margin="0,0,12,12" Width="360">
+                                    <StackPanel>
+                                        <TextBlock Text="{x:Static loc:Strings.People_SamePersonQuestion}" Style="{StaticResource PearlUiStrongTextStyle}" Foreground="{DynamicResource HighTextBrush}" />
+                                        <Grid Margin="0,12,0,12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel HorizontalAlignment="Center">
+                                                <Grid Width="96" Height="96"><ContentControl Content="{Binding FirstFace}" ContentTemplate="{StaticResource RoundFaceTemplate}" Focusable="False" /></Grid>
+                                                <TextBlock Text="{Binding FirstName}" HorizontalAlignment="Center" Margin="0,6,0,0" Style="{StaticResource PearlUiStrongTextStyle}" Foreground="{DynamicResource HighTextBrush}" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="1" Text="?" Style="{StaticResource PeopleBigTitleStyle}" VerticalAlignment="Center" Margin="12,0" />
+                                            <StackPanel Grid.Column="2" HorizontalAlignment="Center">
+                                                <Grid Width="96" Height="96"><ContentControl Content="{Binding SecondFace}" ContentTemplate="{StaticResource RoundFaceTemplate}" Focusable="False" /></Grid>
+                                                <TextBlock Text="{Binding SecondName}" HorizontalAlignment="Center" Margin="0,6,0,0" Style="{StaticResource PearlUiStrongTextStyle}" Foreground="{DynamicResource HighTextBrush}" />
+                                            </StackPanel>
+                                        </Grid>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button Style="{StaticResource PearlAccentButtonStyle}" Margin="0,0,8,0" Content="{x:Static loc:Strings.People_Merge}"
+                                                    Command="{Binding DataContext.MergePairCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" CommandParameter="{Binding}" />
+                                            <Button Style="{StaticResource PearlToolbarButtonStyle}" Content="{x:Static loc:Strings.People_DifferentPeople}"
+                                                    Command="{Binding DataContext.DifferentPairCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}" CommandParameter="{Binding}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <Border x:Name="ReviewEmpty" Grid.Row="1" Style="{StaticResource PeopleCardStyle}" Padding="24,20" VerticalAlignment="Top" HorizontalAlignment="Left" MaxWidth="640"
+                        Visibility="{Binding IsReviewEmpty, Converter={StaticResource BoolToVisibility}}">
+                    <DockPanel>
+                        <desktop:PearlIcon Kind="CheckCircle" Size="24" Foreground="{DynamicResource PearlSuccessTextBrush}" Margin="0,0,12,0" VerticalAlignment="Top" />
+                        <TextBlock Text="{x:Static loc:Strings.People_ReviewEmpty}" Style="{StaticResource PearlUiTextStyle}" TextWrapping="Wrap" />
+                    </DockPanel>
+                </Border>
+            </Grid>
+
+            <!-- 5. "Rebuild people": two ways, inside the page (not a window over Pearl). -->
+            <Grid x:Name="RebuildPanel" Visibility="{Binding IsRebuildPanelOpen, Converter={StaticResource BoolToVisibility}}">
+                <Border Background="{DynamicResource DialogScrimBrush}" MouseLeftButtonDown="RebuildDim_MouseLeftButtonDown" />
+                <Border Style="{StaticResource PeopleCardStyle}" Background="{DynamicResource DialogSurfaceBrush}" MaxWidth="640" Padding="22,18" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="24,12,24,24">
+                    <StackPanel>
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Width="30" Height="30" Style="{StaticResource PearlTopbarIconButtonStyle}" Command="{Binding CloseRebuildCommand}" ToolTip="{x:Static loc:Strings.Common_Close}" VerticalAlignment="Top">
+                                <desktop:PearlIcon Kind="Close" Size="16" />
+                            </Button>
+                            <StackPanel>
+                                <TextBlock Text="{x:Static loc:Strings.People_RebuildTitle}" Style="{StaticResource PeopleBigTitleStyle}" />
+                                <TextBlock Text="{Binding AnswersSinceRebuildText}" Style="{StaticResource PearlCaptionTextStyle}" Foreground="{DynamicResource MutedBrush}" />
+                            </StackPanel>
+                        </DockPanel>
+                        <Border Style="{StaticResource PeopleCardStyle}" Padding="14,12" Margin="0,14,0,10">
+                            <DockPanel>
+                                <Button x:Name="PeopleRebuildNow" DockPanel.Dock="Right" Style="{StaticResource PearlAccentButtonStyle}" Command="{Binding RebuildCommand}" Content="{x:Static loc:Strings.People_RebuildNow}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                                <desktop:PearlIcon Kind="Rebuild" Size="20" Foreground="{DynamicResource AccentBrush}" Margin="0,0,12,0" VerticalAlignment="Top" />
+                                <StackPanel>
+                                    <TextBlock Text="{x:Static loc:Strings.People_RebuildOptionTitle}" Style="{StaticResource PearlUiStrongTextStyle}" Foreground="{DynamicResource HighTextBrush}" />
+                                    <TextBlock Text="{x:Static loc:Strings.People_RebuildOptionText}" Style="{StaticResource PearlUiTextStyle}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                        <Border Style="{StaticResource PeopleCardStyle}" Padding="14,12" Margin="0,0,0,12">
+                            <DockPanel>
+                                <Button x:Name="PeopleRescan" DockPanel.Dock="Right" Style="{StaticResource PearlToolbarButtonStyle}" Command="{Binding RescanCommand}" Content="{x:Static loc:Strings.People_Rescan}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                                <desktop:PearlIcon Kind="ScanFace" Size="20" Foreground="{DynamicResource AccentBrush}" Margin="0,0,12,0" VerticalAlignment="Top" />
+                                <StackPanel>
+                                    <TextBlock Text="{x:Static loc:Strings.People_RescanOptionTitle}" Style="{StaticResource PearlUiStrongTextStyle}" Foreground="{DynamicResource HighTextBrush}" />
+                                    <TextBlock Text="{x:Static loc:Strings.People_RescanOptionText}" Style="{StaticResource PearlUiTextStyle}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                        <Border Padding="12,9" CornerRadius="10" Background="{DynamicResource PearlSegmentChosenBrush}">
+                            <DockPanel>
+                                <desktop:PearlIcon Kind="CheckCircle" Size="16" Foreground="{DynamicResource PearlSuccessTextBrush}" Margin="0,0,8,0" VerticalAlignment="Top" />
+                                <TextBlock Text="{x:Static loc:Strings.People_AnswersStay}" Style="{StaticResource PearlUiTextStyle}" TextWrapping="Wrap" />
+                            </DockPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

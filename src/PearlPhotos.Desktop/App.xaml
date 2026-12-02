@@ -1,0 +1,20 @@
+<Application x:Class="PearlPhotos.Desktop.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:desktop="clr-namespace:PearlPhotos.Desktop">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Themes/PearlGlassBrushes.xaml" />
+                <ResourceDictionary Source="Themes/PearlTypography.xaml" />
+                <ResourceDictionary Source="Themes/PearlComponents.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+            <desktop:PageEqualsConverter x:Key="PageEqualsConverter" />
+            <desktop:DiagnosticFilterLabelConverter x:Key="DiagnosticFilterLabel" />
+            <desktop:PhotoTileWidthConverter x:Key="PhotoTileWidthConverter" />
+            <desktop:IconVariantConverter x:Key="FillWhenTrue" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

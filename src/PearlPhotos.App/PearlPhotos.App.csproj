@@ -1,0 +1,22 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\PearlPhotos.Core\PearlPhotos.Core.csproj" />
+    <ProjectReference Include="..\PearlPhotos.Storage\PearlPhotos.Storage.csproj" />
+    <ProjectReference Include="..\PearlPhotos.Import\PearlPhotos.Import.csproj" />
+    <ProjectReference Include="..\PearlPhotos.Media\PearlPhotos.Media.csproj" />
+    <ProjectReference Include="..\PearlPhotos.Workers\PearlPhotos.Workers.csproj" />
+    <ProjectReference Include="..\PearlPhotos.Indexing\PearlPhotos.Indexing.csproj" />
+    <ProjectReference Include="..\PearlPhotos.Diagnostics\PearlPhotos.Diagnostics.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- The command-line tool and iPhone helper, in Pearl's Cli folder: the same icon as Pearl (T115). -->
+    <ApplicationIcon>..\PearlPhotos.Desktop\Assets\Brand\PearlPhotos.ico</ApplicationIcon>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

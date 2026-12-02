@@ -1,0 +1,1021 @@
+<Window x:Class="PearlPhotos.Desktop.ViewerWindow"
+        Icon="/PearlPhotos.Desktop;component/Assets/Brand/PearlPhotos.ico"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        xmlns:desktop="clr-namespace:PearlPhotos.Desktop"
+        xmlns:loc="clr-namespace:PearlPhotos.Core.Localization;assembly=PearlPhotos.Core"
+        Title="{Binding Title}"
+        Width="1600"
+        Height="900"
+        MinWidth="860"
+        MinHeight="560"
+        WindowStartupLocation="CenterOwner"
+        WindowStyle="None"
+        ResizeMode="CanResize"
+        Background="{DynamicResource AppBackgroundBrush}"
+        Foreground="{DynamicResource TextBrush}"
+        FontFamily="{StaticResource PearlFontFamily}"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="Auto"
+        TextOptions.TextHintingMode="Auto"
+        RenderOptions.ClearTypeHint="Enabled"
+        RenderOptions.BitmapScalingMode="HighQuality"
+        PreviewKeyDown="ViewerWindow_KeyDown"
+        SourceInitialized="ViewerWindow_SourceInitialized"
+        SizeChanged="ViewerWindow_SizeChanged"
+        Closed="ViewerWindow_Closed">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="90"
+                            CornerRadius="0"
+                            GlassFrameThickness="0"
+                            ResizeBorderThickness="7"
+                            UseAeroCaptionButtons="False" />
+    </shell:WindowChrome.WindowChrome>
+
+    <Grid Background="{DynamicResource AuroraBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition x:Name="TitleRow" Height="96" />
+            <RowDefinition Height="*" />
+            <RowDefinition x:Name="FilmstripRow" Height="146" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Full screen (a video): black behind it, nothing else. -->
+        <Border x:Name="FullScreenBackdrop" Grid.RowSpan="3" Grid.ColumnSpan="2" Background="{DynamicResource PearlVideoBackdropBrush}" Visibility="Collapsed" />
+
+        <Image Grid.RowSpan="3"
+               Grid.ColumnSpan="2"
+               Source="{DynamicResource PearlBackgroundImage}"
+               Stretch="UniformToFill"
+               Opacity="0.32"
+               IsHitTestVisible="False" />
+
+        <!-- Title bar: back + file name on the left, tool pill centered, window controls on the right. -->
+        <Grid Grid.Row="0"
+              Grid.ColumnSpan="2"
+              Background="Transparent"
+              MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+            <StackPanel Orientation="Horizontal"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Center"
+                        Margin="22,0,0,0"
+                        shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                <Button Command="{Binding CloseCommand}"
+                        Style="{StaticResource PearlIconOnlyButtonStyle}"
+                        Width="40"
+                        Height="40"
+                        ToolTip="{x:Static loc:Strings.Viewer_BackToLibraryTip}"
+                        Margin="0,0,14,0">
+                    <desktop:PearlIcon Kind="ArrowLeft" Size="24" Foreground="{DynamicResource PearlIconStrongBrush}" />
+                </Button>
+                <!-- The file's name over its date (T44); a Live Photo's badge is on the photo itself. -->
+                <StackPanel x:Name="ViewerTitle" VerticalAlignment="Center" MaxWidth="320">
+                    <TextBlock Style="{StaticResource PearlCardTitleStyle}" Text="{Binding Title}"
+                               Foreground="{DynamicResource HighTextBrush}"
+                               TextWrapping="NoWrap"
+                               TextTrimming="CharacterEllipsis" />
+                    <TextBlock Style="{StaticResource PearlCaptionTextStyle}" Text="{Binding DisplayDateLabel}"
+                               Foreground="{DynamicResource MutedBrush}"
+                               TextWrapping="NoWrap"
+                               TextTrimming="CharacterEllipsis"
+                               Margin="0,2,0,0" />
+                </StackPanel>
+            </StackPanel>
+
+            <Grid HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  Margin="0,6,0,0"
+                  shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                <Border Background="{DynamicResource PearlViewerTopBarBrush}"
+                        CornerRadius="18"
+                        Margin="4,6,4,0"
+                        IsHitTestVisible="False"
+                        Effect="{DynamicResource PearlSoftShadow}" />
+                <Border Background="{DynamicResource PearlToolbarBrush}"
+                        BorderBrush="{DynamicResource PearlViewerTopBarBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="18"
+                        Padding="14,9">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <!-- Zoom and turn are for photos only (T56). T186: on a video they stay in their places, resting, so the bar
+                             keeps one width and does not jump between a photo and a video. -->
+                        <!-- T206: "Faces" (the frames always), when the photo has faces. T208: "Mark a face" (a frame drawn by hand). -->
+                        <ToggleButton x:Name="ViewerFacesToggle" Style="{StaticResource PearlViewerToolToggleStyle}" Margin="3,0"
+                                      IsChecked="{Binding ShowFaces}" ToolTip="{x:Static loc:Strings.Viewer_FacesTip}"
+                                      AutomationProperties.Name="{x:Static loc:Strings.Viewer_Faces}"
+                                      Visibility="{Binding HasFaces, Converter={StaticResource BoolToVisibility}}">
+                            <desktop:PearlIcon Kind="ScanFace" />
+                        </ToggleButton>
+                        <ToggleButton x:Name="ViewerMarkFace" Style="{StaticResource PearlViewerToolToggleStyle}" Margin="3,0"
+                                      IsChecked="{Binding IsMarkingFace}" ToolTip="{x:Static loc:Strings.Viewer_MarkFaceTip}"
+                                      AutomationProperties.Name="{x:Static loc:Strings.Viewer_MarkFace}"
+                                      Visibility="{Binding IsMarkFaceAvailable, Converter={StaticResource BoolToVisibility}}">
+                            <desktop:PearlIcon Kind="User" />
+                        </ToggleButton>
+                        <StackPanel x:Name="PhotoTools" Orientation="Horizontal" VerticalAlignment="Center"
+                                    IsEnabled="{Binding IsPhotoLike}">
+                            <StackPanel.Style>
+                                <Style TargetType="{x:Type StackPanel}">
+                                    <Style.Triggers>
+                                        <Trigger Property="IsEnabled" Value="False">
+                                            <Setter Property="Opacity" Value="0.4" />
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                            <Button Command="{Binding ZoomOutCommand}"
+                                    Style="{StaticResource PearlIconOnlyButtonStyle}"
+                                    Width="38"
+                                    Height="38"
+                                    Margin="3,0"
+                                    ToolTip="{x:Static loc:Strings.Viewer_ZoomOutTip}">
+                                <desktop:PearlIcon Kind="ZoomOut" />
+                            </Button>
+                            <ToggleButton x:Name="ZoomMenuToggle"
+                                          Margin="4,0"
+                                          Height="36"
+                                          MinWidth="84"
+                                          Cursor="Hand"
+                                          ToolTip="{x:Static loc:Strings.Viewer_ZoomOptionsTip}">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="{x:Type ToggleButton}">
+                                        <Border x:Name="Root"
+                                                Background="{DynamicResource PearlViewerZoomButtonBrush}"
+                                                BorderBrush="{DynamicResource PearlViewerZoomButtonBorderBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="10"
+                                                Padding="12,0,10,0">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                <TextBlock Style="{StaticResource PearlUiStrongTextStyle}" Text="{Binding ZoomLabel}"
+                                                           Foreground="{DynamicResource HighTextBrush}"
+                                                           VerticalAlignment="Center" />
+                                                <desktop:PearlIcon Kind="CaretDown"
+                                                                   Size="16"
+                                                                   Foreground="{DynamicResource PearlIconBrush}"
+                                                                   Margin="7,1,0,0"
+                                                                   VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Root" Property="Background" Value="{DynamicResource PearlViewerZoomButtonHoverBrush}" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <Popup IsOpen="{Binding IsChecked, ElementName=ZoomMenuToggle, Mode=TwoWay}"
+                                   PlacementTarget="{Binding ElementName=ZoomMenuToggle}"
+                                   Placement="Bottom"
+                                   StaysOpen="False"
+                                   AllowsTransparency="True"
+                                   VerticalOffset="6">
+                                <Border Background="{DynamicResource PearlViewerZoomMenuBrush}"
+                                        BorderBrush="{DynamicResource PearlViewerZoomMenuBorderBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="10"
+                                        Padding="4"
+                                        Margin="6"
+                                        Effect="{DynamicResource PearlSoftShadow}">
+                                    <StackPanel MinWidth="140">
+                                        <Button Content="{x:Static loc:Strings.Viewer_FitToWindow}"
+                                                Command="{Binding FitToWindowCommand}"
+                                                Style="{StaticResource PearlLinkButtonStyle}"
+                                                Foreground="{DynamicResource HighTextBrush}"
+                                                HorizontalContentAlignment="Left" />
+                                        <Button Content="{x:Static loc:Strings.Viewer_ActualSize}"
+                                                Command="{Binding ActualSizeCommand}"
+                                                Style="{StaticResource PearlLinkButtonStyle}"
+                                                Foreground="{DynamicResource HighTextBrush}"
+                                                HorizontalContentAlignment="Left" />
+                                    </StackPanel>
+                                </Border>
+                            </Popup>
+                            <Button Command="{Binding ZoomInCommand}"
+                                    Style="{StaticResource PearlIconOnlyButtonStyle}"
+                                    Width="38"
+                                    Height="38"
+                                    Margin="3,0"
+                                    ToolTip="{x:Static loc:Strings.Viewer_ZoomInTip}">
+                                <desktop:PearlIcon Kind="ZoomIn" />
+                            </Button>
+                            <Border Width="1" Height="24" Background="{DynamicResource PearlViewerToolSeparatorBrush}" Margin="10,0" />
+                            <Button Command="{Binding FitToWindowCommand}"
+                                    Style="{StaticResource PearlIconOnlyButtonStyle}"
+                                    Width="38"
+                                    Height="38"
+                                    Margin="3,0"
+                                    ToolTip="{x:Static loc:Strings.Viewer_FitTip}">
+                                <desktop:PearlIcon Kind="Fit" />
+                            </Button>
+                            <Button Command="{Binding ActualSizeCommand}"
+                                    Style="{StaticResource PearlIconOnlyButtonStyle}"
+                                    Width="38"
+                                    Height="38"
+                                    Margin="3,0"
+                                    ToolTip="{x:Static loc:Strings.Viewer_ActualSizeTip}">
+                                <desktop:PearlIcon Kind="ActualSize" />
+                            </Button>
+                            <Border Width="1" Height="24" Background="{DynamicResource PearlViewerToolSeparatorBrush}" Margin="10,0" />
+                            <Button Command="{Binding RotateLeftCommand}"
+                                    Style="{StaticResource PearlIconOnlyButtonStyle}"
+                                    Width="38"
+                                    Height="38"
+                                    Margin="3,0"
+                                    ToolTip="{x:Static loc:Strings.Viewer_RotateLeftTip}">
+                                <desktop:PearlIcon Kind="RotateLeft" />
+                            </Button>
+                            <Button Command="{Binding RotateRightCommand}"
+                                    Style="{StaticResource PearlIconOnlyButtonStyle}"
+                                    Width="38"
+                                    Height="38"
+                                    Margin="3,0"
+                                    ToolTip="{x:Static loc:Strings.Viewer_RotateRightTip}">
+                                <desktop:PearlIcon Kind="RotateRight" />
+                            </Button>
+                            <Border Width="1" Height="24" Background="{DynamicResource PearlViewerToolSeparatorBrush}" Margin="10,0" />
+                        </StackPanel>
+                        <Button Command="{Binding ToggleFavoriteCommand}"
+                                Style="{StaticResource PearlIconOnlyButtonStyle}"
+                                Width="38"
+                                Height="38"
+                                Margin="3,0"
+                                ToolTip="{Binding FavoriteLabel}">
+                            <desktop:PearlIcon Kind="Heart" Variant="{Binding IsFavorite, Converter={StaticResource FillWhenTrue}}">
+                                <desktop:PearlIcon.Style>
+                                    <Style TargetType="{x:Type desktop:PearlIcon}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsFavorite}" Value="True">
+                                                <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </desktop:PearlIcon.Style>
+                            </desktop:PearlIcon>
+                        </Button>
+                        <ToggleButton x:Name="InfoPanelToggle"
+                                      Command="{Binding ToggleInfoPanelCommand}"
+                                      IsChecked="{Binding IsInfoPanelVisible, Mode=OneWay}"
+                                      Style="{StaticResource PearlViewerToolToggleStyle}"
+                                      Margin="3,0"
+                                      ToolTip="{x:Static loc:Strings.Viewer_DetailsToggleTip}"
+                                      AutomationProperties.Name="{x:Static loc:Strings.Viewer_DetailsPanel}">
+                            <desktop:PearlIcon Kind="Info" />
+                        </ToggleButton>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <StackPanel Orientation="Horizontal"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Margin="0,0,14,0"
+                        shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                <TextBlock x:Name="ViewerCounter" Style="{StaticResource PearlUiStrongTextStyle}" Text="{Binding NavigationLabel}"
+                           Foreground="{DynamicResource TextBrush}"
+                           VerticalAlignment="Center"
+                           Margin="0,0,14,0" />
+                <Button Style="{StaticResource PearlWindowButtonStyle}"
+                        ToolTip="{x:Static loc:Strings.Viewer_MinimizeTip}"
+                        Click="MinimizeButton_Click">
+                    <desktop:PearlIcon Kind="Minimize" Size="16" />
+                </Button>
+                <Button x:Name="MaximizeRestoreButton"
+                        Style="{StaticResource PearlWindowButtonStyle}"
+                        ToolTip="{x:Static loc:Strings.Viewer_MaximizeTip}"
+                        Click="MaximizeRestoreButton_Click">
+                    <desktop:PearlIcon x:Name="MaximizeRestoreIcon" Kind="Maximize" Size="16" />
+                </Button>
+                <Button Style="{StaticResource PearlWindowButtonStyle}"
+                        ToolTip="{x:Static loc:Strings.Viewer_CloseTip}"
+                        Click="CloseWindowButton_Click">
+                    <desktop:PearlIcon Kind="Close" Size="16" />
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- Photo stage: the image itself carries the rounded corners and soft shadow. -->
+        <Grid Grid.Row="1"
+              Grid.Column="0"
+              x:Name="ImageViewport"
+              Margin="72,6,48,18">
+            <Grid x:Name="ImageViewportContent"
+                  SizeChanged="ImageViewport_SizeChanged"
+                  Background="Transparent">
+                <!-- Scrollbars only when the image is zoomed in past Fit; a fitted image is all in view, with no bars around it.
+                     It never takes the keyboard (the window handles the viewer's keys), so no focus frame is drawn around
+                     the photo (T43). -->
+                <ScrollViewer PanningMode="Both"
+                              x:Name="ImageScrollViewer"
+                              Focusable="False"
+                              FocusVisualStyle="{x:Null}"
+                              PreviewMouseWheel="ImageScrollViewer_PreviewMouseWheel"
+                              Visibility="{Binding ShowPhotoStage, Converter={StaticResource BoolToVisibility}}">
+                    <ScrollViewer.Style>
+                        <Style TargetType="{x:Type ScrollViewer}">
+                            <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+                            <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsZoomedBeyondFit}" Value="True">
+                                    <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
+                                    <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ScrollViewer.Style>
+                    <!-- Larger than the window, the photo is dragged with the left button under an open hand, a closed one while
+                         pressed; a double-click goes from Fit to 100 % and back (T122). -->
+                    <Grid x:Name="ImagePanArea"
+                          Background="Transparent"
+                          MouseLeftButtonDown="ImagePanArea_MouseLeftButtonDown"
+                          MouseMove="ImagePanArea_MouseMove"
+                          MouseLeftButtonUp="ImagePanArea_MouseLeftButtonUp"
+                          LostMouseCapture="ImagePanArea_LostMouseCapture"
+                          MinWidth="{Binding ElementName=ImageViewportContent, Path=ActualWidth}"
+                          MinHeight="{Binding ElementName=ImageViewportContent, Path=ActualHeight}">
+                        <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Border Background="{DynamicResource PearlViewerPhotoBackingBrush}"
+                                    CornerRadius="12"
+                                    Margin="2,4,2,0"
+                                    IsHitTestVisible="False"
+                                    Effect="{DynamicResource PearlPanelShadow}" />
+                            <desktop:RoundedClipBorder x:Name="PhotoFrame" CornerRadius="12">
+                                <Image x:Name="ViewerImage"
+                                       Source="{Binding DisplayImageSource, NotifyOnTargetUpdated=True}"
+                                       TargetUpdated="ViewerImage_TargetUpdated"
+                                       Stretch="Uniform"
+                                       RenderOptions.BitmapScalingMode="HighQuality"
+                                       Loaded="ViewerImage_Loaded"
+                                       ImageFailed="Image_ImageFailed">
+                                    <!-- The photo is never enlarged past 100 % to fit; its thumbnail, the first picture, takes the place
+                                         the photo will have (T70), so nothing moves when the photo comes. -->
+                                    <Image.Style>
+                                        <Style TargetType="{x:Type Image}">
+                                            <Setter Property="StretchDirection" Value="DownOnly" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsFinalImageShown}" Value="False">
+                                                    <Setter Property="StretchDirection" Value="Both" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Image.Style>
+                                    <!-- The limits apply before the rotation: a quarter turn swaps them so the turned photo fits. -->
+                                    <Image.MaxWidth>
+                                        <MultiBinding ConverterParameter="Width">
+                                            <MultiBinding.Converter>
+                                                <desktop:RotatedFitSizeConverter />
+                                            </MultiBinding.Converter>
+                                            <Binding ElementName="ImageViewportContent" Path="ActualWidth" />
+                                            <Binding ElementName="ImageViewportContent" Path="ActualHeight" />
+                                            <Binding Path="VisualRotationDegrees" />
+                                        </MultiBinding>
+                                    </Image.MaxWidth>
+                                    <Image.MaxHeight>
+                                        <MultiBinding ConverterParameter="Height">
+                                            <MultiBinding.Converter>
+                                                <desktop:RotatedFitSizeConverter />
+                                            </MultiBinding.Converter>
+                                            <Binding ElementName="ImageViewportContent" Path="ActualWidth" />
+                                            <Binding ElementName="ImageViewportContent" Path="ActualHeight" />
+                                            <Binding Path="VisualRotationDegrees" />
+                                        </MultiBinding>
+                                    </Image.MaxHeight>
+                                    <Image.LayoutTransform>
+                                        <TransformGroup>
+                                            <ScaleTransform ScaleX="{Binding ZoomLevel}"
+                                                            ScaleY="{Binding ZoomLevel}" />
+                                            <RotateTransform Angle="{Binding VisualRotationDegrees}" />
+                                        </TransformGroup>
+                                    </Image.LayoutTransform>
+                                </Image>
+                            </desktop:RoundedClipBorder>
+                            <!-- T206 (mock T194 §7): the faces' frames over the photo, while the pointer is over it or always with
+                                 "Faces"; the name below; a click corrects who it is. Only on a photo shown upright. -->
+                            <ItemsControl x:Name="FaceFrames" ItemsSource="{Binding Faces}" Focusable="False">
+                                <ItemsControl.Style>
+                                    <Style TargetType="{x:Type ItemsControl}">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <MultiDataTrigger>
+                                                <MultiDataTrigger.Conditions>
+                                                    <Condition Binding="{Binding CanShowFaces}" Value="True" />
+                                                    <Condition Binding="{Binding ShowFaces}" Value="True" />
+                                                </MultiDataTrigger.Conditions>
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </MultiDataTrigger>
+                                            <MultiDataTrigger>
+                                                <MultiDataTrigger.Conditions>
+                                                    <Condition Binding="{Binding CanShowFaces}" Value="True" />
+                                                    <Condition Binding="{Binding IsMouseOver, ElementName=ImagePanArea}" Value="True" />
+                                                </MultiDataTrigger.Conditions>
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </MultiDataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ItemsControl.Style>
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <desktop:FractionPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemContainerStyle>
+                                    <Style TargetType="{x:Type ContentPresenter}">
+                                        <Setter Property="desktop:FractionPanel.Left" Value="{Binding Left}" />
+                                        <Setter Property="desktop:FractionPanel.Top" Value="{Binding Top}" />
+                                        <Setter Property="desktop:FractionPanel.WidthFraction" Value="{Binding Width}" />
+                                        <Setter Property="desktop:FractionPanel.HeightFraction" Value="{Binding Height}" />
+                                    </Style>
+                                </ItemsControl.ItemContainerStyle>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button x:Name="FaceFrame" Cursor="Hand" Padding="0" MinWidth="0" MinHeight="0" ToolTip="{Binding Tip}" AutomationProperties.Name="{Binding Label}"
+                                                Click="FaceFrame_Click">
+                                            <Button.Template>
+                                                <ControlTemplate TargetType="{x:Type Button}">
+                                                    <Grid Background="Transparent">
+                                                        <Border x:Name="Frame" BorderBrush="White" BorderThickness="2" CornerRadius="6" Opacity="0.9">
+                                                            <Border.Effect>
+                                                                <DropShadowEffect BlurRadius="6" ShadowDepth="0" Opacity="0.55" />
+                                                            </Border.Effect>
+                                                        </Border>
+                                                        <Border HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,-26" CornerRadius="8" Padding="7,2"
+                                                                Background="{DynamicResource PearlViewerCornerChipBrush}">
+                                                            <TextBlock Text="{Binding Label}" Foreground="{DynamicResource HighTextBrush}" Style="{StaticResource PearlCaptionStrongTextStyle}" TextTrimming="CharacterEllipsis" />
+                                                        </Border>
+                                                    </Grid>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                                            <Setter TargetName="Frame" Property="BorderThickness" Value="3" />
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Button.Template>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <!-- T208: "Mark a face": the frame is dragged over the photo (fractions of it, as the faces' frames); Esc cancels. -->
+                            <Canvas x:Name="MarkFaceLayer" Background="Transparent" Cursor="Cross" ClipToBounds="True"
+                                    Visibility="{Binding IsMarkingFace, Converter={StaticResource BoolToVisibility}}"
+                                    MouseLeftButtonDown="MarkFaceLayer_MouseLeftButtonDown"
+                                    MouseMove="MarkFaceLayer_MouseMove"
+                                    MouseLeftButtonUp="MarkFaceLayer_MouseLeftButtonUp"
+                                    LostMouseCapture="MarkFaceLayer_LostMouseCapture">
+                                <Border x:Name="MarkFaceRect" Visibility="Collapsed" BorderBrush="{DynamicResource PearlFaceFrameBrush}" BorderThickness="2" CornerRadius="6"
+                                        Background="{DynamicResource PearlMarkFaceFillBrush}">
+                                    <Border BorderBrush="{DynamicResource AccentBrush}" BorderThickness="2" CornerRadius="5" Margin="-1" />
+                                </Border>
+                            </Canvas>
+                            <!-- T103: a GIF that isn't playing (Windows' animations off, or played to its end): Play, in the middle of it. -->
+                            <Button x:Name="GifPlayButton"
+                                    Style="{StaticResource PearlVideoBigPlayButtonStyle}"
+                                    Command="{Binding ToggleGifCommand}"
+                                    ToolTip="{x:Static loc:Strings.Gif_Play}"
+                                    AutomationProperties.Name="{x:Static loc:Strings.Gif_Play}"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Visibility="{Binding IsGifPlayButtonVisible, Converter={StaticResource BoolToVisibility}}" />
+                            <!-- A Live Photo's motion plays in the photo's own frame, over the still (T44); exactly that size, so
+                                 a video larger than the window can't push the photo about (T70). -->
+                            <desktop:RoundedClipBorder CornerRadius="12"
+                                                       Width="{Binding ActualWidth, ElementName=PhotoFrame}"
+                                                       Height="{Binding ActualHeight, ElementName=PhotoFrame}"
+                                                       Visibility="{Binding ShowLiveMotionPlayer, Converter={StaticResource BoolToVisibility}}">
+                                <MediaElement x:Name="MotionPlayer"
+                                              Source="{Binding MotionVideoUri}"
+                                              LoadedBehavior="Manual"
+                                              UnloadedBehavior="Stop"
+                                              Stretch="Uniform"
+                                              MediaEnded="MotionPlayer_MediaEnded"
+                                              MediaFailed="MediaElement_MediaFailed">
+                                    <MediaElement.LayoutTransform>
+                                        <RotateTransform Angle="{Binding MotionRotationDegrees}" />
+                                    </MediaElement.LayoutTransform>
+                                </MediaElement>
+                            </desktop:RoundedClipBorder>
+                            <!-- LIVE, on the photo (12 px into its top left corner): every click or Space plays the motion from its
+                                 start (T70); the ring turns while it plays (T44). -->
+                            <Button x:Name="LiveBadge"
+                                    Style="{StaticResource PearlLiveBadgeButtonStyle}"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Top"
+                                    Margin="12"
+                                    Click="LiveBadge_Click"
+                                    ToolTip="{Binding LiveBadgeToolTip}"
+                                    AutomationProperties.Name="Live Photo"
+                                    Visibility="{Binding IsLivePhotoMode, Converter={StaticResource BoolToVisibility}}" />
+                        </Grid>
+                    </Grid>
+                </ScrollViewer>
+
+                <!-- T208: a quiet line over the photo's bottom: how to mark a face while marking, then what marking did. -->
+                <Border x:Name="ViewerFaceLine" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,14" CornerRadius="12" Padding="14,8" MaxWidth="620"
+                        Background="{DynamicResource PearlViewerCornerChipBrush}" Visibility="{Binding HasFaceLine, Converter={StaticResource BoolToVisibility}}">
+                    <DockPanel>
+                        <desktop:PearlIcon DockPanel.Dock="Left" Kind="{Binding FaceLineIcon}" Size="16" Foreground="{DynamicResource AccentBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                        <TextBlock x:Name="ViewerFaceLineText" Text="{Binding FaceLineText}" Style="{StaticResource PearlCaptionTextStyle}" Foreground="{DynamicResource HighTextBrush}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    </DockPanel>
+                </Border>
+
+                <!-- The video (T54, the owner's mock-up, D21): its frame fitted to the window without stretching (a portrait
+                     video stays portrait), the first frame before it plays, a big Play in the middle, and the controls over its
+                     bottom edge, hidden 2 s after the mouse last moved while it plays. A codec Windows lacks: a message here. -->
+                <Grid x:Name="VideoStage"
+                      Background="Transparent"
+                      MouseMove="VideoStage_MouseMove"
+                      Visibility="{Binding ShowVideo, Converter={StaticResource BoolToVisibility}}">
+                    <desktop:RoundedClipBorder x:Name="VideoFrame"
+                                               CornerRadius="12"
+                                               Width="{Binding VideoFrameWidth}"
+                                               Height="{Binding VideoFrameHeight}"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               Background="{DynamicResource PearlVideoBackdropBrush}">
+                        <Grid>
+                            <Image x:Name="VideoPoster"
+                                   Source="{Binding DisplayImageSource}"
+                                   Stretch="Uniform"
+                                   RenderOptions.BitmapScalingMode="HighQuality"
+                                   Visibility="{Binding ShowVideoPoster, Converter={StaticResource BoolToVisibility}}" />
+                            <MediaElement x:Name="VideoPlayer"
+                                          Source="{Binding VideoUri}"
+                                          LoadedBehavior="Manual"
+                                          UnloadedBehavior="Stop"
+                                          ScrubbingEnabled="True"
+                                          Stretch="Uniform"
+                                          IsMuted="{Binding IsMuted}"
+                                          Volume="{Binding Volume}"
+                                          MediaOpened="VideoPlayer_MediaOpened"
+                                          MediaEnded="VideoPlayer_MediaEnded"
+                                          MediaFailed="MediaElement_MediaFailed">
+                                <MediaElement.LayoutTransform>
+                                    <RotateTransform Angle="{Binding VideoRotationDegrees}" />
+                                </MediaElement.LayoutTransform>
+                            </MediaElement>
+                            <!-- T100: DVD, VOB, MPG and WEBM, which MediaElement cannot open, play in Media Foundation's player. -->
+                            <desktop:EngineVideoView x:Name="EnginePlayer"
+                                                     Path="{Binding EngineVideoPath}"
+                                                     Movie="{Binding EngineDvdMovie}"
+                                                     IsMuted="{Binding IsMuted}"
+                                                     Volume="{Binding Volume}"
+                                                     MediaOpened="EnginePlayer_MediaOpened"
+                                                     MediaEnded="EnginePlayer_MediaEnded"
+                                                     MediaFailed="EnginePlayer_MediaFailed" />
+                            <!-- A click on the picture plays or pauses it; a double-click goes full screen (and back). -->
+                            <Border x:Name="VideoSurface" Background="Transparent" MouseLeftButtonUp="VideoSurface_MouseLeftButtonUp"
+                                    MouseLeftButtonDown="VideoSurface_MouseLeftButtonDown" />
+
+                            <Border x:Name="VideoFailure"
+                                    Background="{DynamicResource PearlVideoMessageBrush}"
+                                    CornerRadius="14"
+                                    Padding="22,18"
+                                    Margin="24"
+                                    MaxWidth="440"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Visibility="{Binding IsVideoFailed, Converter={StaticResource BoolToVisibility}}">
+                                <StackPanel>
+                                    <desktop:PearlIcon Kind="Warning" Size="24" Foreground="{DynamicResource PearlVideoControlsTextBrush}" HorizontalAlignment="Center" Margin="0,0,0,10" />
+                                    <TextBlock Style="{StaticResource PearlUiStrongTextStyle}" Text="{Binding VideoFailureTitle}"
+                                               Foreground="{DynamicResource PearlVideoControlsTextBrush}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
+                                    <TextBlock Style="{StaticResource PearlCaptionTextStyle}" Text="{Binding VideoFailureMessage}"
+                                               Foreground="{DynamicResource PearlVideoControlsMutedBrush}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,6,0,0" />
+                                    <!-- T99: Windows' own "Open with" dialog; Pearl installs and suggests nothing. -->
+                                    <Button Content="{x:Static loc:Strings.Viewer_OpenInAnotherProgram}"
+                                            Command="{Binding OpenWithCommand}"
+                                            Style="{StaticResource PearlLinkButtonStyle}"
+                                            Foreground="{DynamicResource PearlVideoControlsTextBrush}"
+                                            HorizontalAlignment="Center"
+                                            Margin="0,12,0,0" />
+                                </StackPanel>
+                            </Border>
+
+                            <Button x:Name="VideoBigPlayButton"
+                                    Style="{StaticResource PearlVideoBigPlayButtonStyle}"
+                                    Click="PlayPauseButton_Click"
+                                    ToolTip="{x:Static loc:Strings.Media_PlayTip}"
+                                    AutomationProperties.Name="{x:Static loc:Strings.Media_Play}"
+                                    Visibility="{Binding ShowVideoBigPlay, Converter={StaticResource BoolToVisibility}}" />
+
+                            <!-- The controls: Play/Pause, the time, the seek bar, sound and volume, full screen. -->
+                            <Border x:Name="VideoControls"
+                                    VerticalAlignment="Bottom"
+                                    Background="{DynamicResource PearlVideoControlsBrush}"
+                                    Padding="14,26,14,10"
+                                    Visibility="{Binding AreVideoControlsVisible, Converter={StaticResource BoolToVisibility}}">
+                                <DockPanel LastChildFill="True">
+                                    <Button x:Name="VideoPlayPauseButton" DockPanel.Dock="Left" Style="{StaticResource PearlVideoControlButtonStyle}"
+                                            Click="PlayPauseButton_Click" ToolTip="{Binding PlayPauseToolTip}" AutomationProperties.Name="{x:Static loc:Strings.Media_PlayOrPause}">
+                                        <Grid>
+                                            <desktop:PearlIcon Kind="Play" Variant="Fill" Size="16" Foreground="{DynamicResource PearlVideoControlsTextBrush}">
+                                                <desktop:PearlIcon.Style>
+                                                    <Style TargetType="{x:Type desktop:PearlIcon}">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsPlaying}" Value="True">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </desktop:PearlIcon.Style>
+                                            </desktop:PearlIcon>
+                                            <desktop:PearlIcon Kind="Pause" Variant="Fill" Size="16" Foreground="{DynamicResource PearlVideoControlsTextBrush}"
+                                                               Visibility="{Binding IsPlaying, Converter={StaticResource BoolToVisibility}}" />
+                                        </Grid>
+                                    </Button>
+                                    <TextBlock x:Name="VideoTime" DockPanel.Dock="Left" Style="{StaticResource PearlCaptionStrongTextStyle}" Text="{Binding VideoTimeLabel}"
+                                               Foreground="{DynamicResource PearlVideoControlsTextBrush}" VerticalAlignment="Center" Margin="8,0,12,0"
+                                               Typography.NumeralAlignment="Tabular" />
+                                    <Button x:Name="VideoFullScreenButton" DockPanel.Dock="Right" Style="{StaticResource PearlVideoControlButtonStyle}"
+                                            Command="{Binding ToggleFullScreenCommand}" ToolTip="{Binding FullScreenToolTip}" AutomationProperties.Name="{x:Static loc:Strings.Media_FullScreen}" Margin="6,0,0,0">
+                                        <desktop:PearlIcon Size="16" Foreground="{DynamicResource PearlVideoControlsTextBrush}">
+                                            <desktop:PearlIcon.Style>
+                                                <Style TargetType="{x:Type desktop:PearlIcon}">
+                                                    <Setter Property="Kind" Value="FullScreen" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsFullScreen}" Value="True">
+                                                            <Setter Property="Kind" Value="ExitFullScreen" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </desktop:PearlIcon.Style>
+                                        </desktop:PearlIcon>
+                                    </Button>
+                                    <Slider x:Name="VideoVolume" DockPanel.Dock="Right" Style="{StaticResource PearlVideoSliderStyle}" Width="72" Minimum="0" Maximum="1"
+                                            Value="{Binding Volume, Mode=TwoWay}" ToolTip="{x:Static loc:Strings.Media_Volume}" AutomationProperties.Name="{x:Static loc:Strings.Media_Volume}"
+                                            Visibility="{Binding IsVideoVolumeSliderVisible, Converter={StaticResource BoolToVisibility}}" />
+                                    <Button x:Name="VideoMuteButton" DockPanel.Dock="Right" Style="{StaticResource PearlVideoControlButtonStyle}"
+                                            Command="{Binding ToggleMuteCommand}" ToolTip="{Binding MuteToolTip}" AutomationProperties.Name="{x:Static loc:Strings.Media_Sound}" Margin="10,0,4,0">
+                                        <Grid>
+                                            <desktop:PearlIcon Kind="SoundOn" Size="16" Foreground="{DynamicResource PearlVideoControlsTextBrush}"
+                                                               Visibility="{Binding IsSoundOn, Converter={StaticResource BoolToVisibility}}" />
+                                            <desktop:PearlIcon Kind="SoundOff" Size="16" Foreground="{DynamicResource PearlVideoControlsTextBrush}"
+                                                               Visibility="{Binding IsMuted, Converter={StaticResource BoolToVisibility}}" />
+                                        </Grid>
+                                    </Button>
+                                    <Slider x:Name="VideoSeek" Style="{StaticResource PearlVideoSliderStyle}" Minimum="0" Maximum="{Binding VideoDurationSeconds}"
+                                            Value="{Binding VideoPositionSeconds, Mode=TwoWay}" IsMoveToPointEnabled="True"
+                                            ToolTip="{x:Static loc:Strings.Viewer_SeekTip}" AutomationProperties.Name="{x:Static loc:Strings.Media_Seek}" VerticalAlignment="Center" />
+                                </DockPanel>
+                            </Border>
+                        </Grid>
+                    </desktop:RoundedClipBorder>
+                </Grid>
+
+                <Border Margin="26"
+                        Padding="28"
+                        CornerRadius="22"
+                        Style="{StaticResource PearlLightCardStyle}"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Visibility="{Binding ShowFallback, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel Width="420">
+                        <TextBlock Style="{StaticResource PearlPageTitleStyle}" Text="{Binding FallbackTitle}"
+                                   Foreground="{DynamicResource HighTextBrush}"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock Text="{Binding FallbackMessage}"
+                                   Foreground="{DynamicResource TextBrush}"
+                                   TextWrapping="Wrap"
+                                   TextAlignment="Center"
+                                   Margin="0,12,0,0" />
+                        <TextBlock Text="{x:Static loc:Strings.Viewer_NoFilesModified}"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource SecondaryAccentBrush}"
+                                   TextAlignment="Center"
+                                   Margin="0,16,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Previous and next beside the photo, shown while the pointer is over the photo area (T44). -->
+                <Button x:Name="PreviousPhotoButton"
+                        Command="{Binding PreviousCommand}"
+                        IsEnabled="{Binding CanNavigatePrevious}"
+                        Style="{StaticResource PearlViewerSideButtonStyle}"
+                        HorizontalAlignment="Left"
+                        Margin="8,0,0,0"
+                        ToolTip="{x:Static loc:Strings.Viewer_PreviousPhotoTip}"
+                        AutomationProperties.Name="{x:Static loc:Strings.Viewer_PreviousPhoto}">
+                    <desktop:PearlIcon Kind="CaretLeft" />
+                </Button>
+                <Button x:Name="NextPhotoButton"
+                        Command="{Binding NextCommand}"
+                        IsEnabled="{Binding CanNavigateNext}"
+                        Style="{StaticResource PearlViewerSideButtonStyle}"
+                        HorizontalAlignment="Right"
+                        Margin="0,0,8,0"
+                        ToolTip="{x:Static loc:Strings.Viewer_NextPhotoTip}"
+                        AutomationProperties.Name="{x:Static loc:Strings.Viewer_NextPhoto}">
+                    <desktop:PearlIcon Kind="CaretRight" />
+                </Button>
+
+            </Grid>
+        </Grid>
+
+        <!-- Filmstrip -->
+        <!-- T186: the strip's room goes to the details panel; the strip itself is as wide as a whole number of thumbnails
+             (ViewerWindow.FitFilmstrip), centred in it, so no thumbnail is cut at its edges. -->
+        <Grid x:Name="Filmstrip"
+              Grid.Row="2"
+              Grid.Column="0"
+              Margin="34,4,20,24"
+              SizeChanged="Filmstrip_SizeChanged">
+            <!-- Room around the thumbnails for the current one's ring (3 px outside it): the strip clips at its edges, and
+                 a first, last or current thumbnail at the edge had its ring cut (T43). The strip is virtualized: only the
+                 thumbnails in view are made and decoded, however many items it holds (T56). -->
+                <ItemsControl ItemsSource="{Binding FilmstripItems}" Padding="5,5,5,5" x:Name="FilmstripList" HorizontalAlignment="Center"
+                              VirtualizingPanel.IsVirtualizing="True"
+                              VirtualizingPanel.VirtualizationMode="Recycling"
+                              VirtualizingPanel.ScrollUnit="Pixel"
+                              ScrollViewer.CanContentScroll="True">
+                    <ItemsControl.Template>
+                        <ControlTemplate TargetType="{x:Type ItemsControl}">
+                            <ScrollViewer x:Name="FilmstripScroller"
+                                          HorizontalScrollBarVisibility="Hidden"
+                                          VerticalScrollBarVisibility="Disabled"
+                                          PanningMode="HorizontalOnly"
+                                          CanContentScroll="True"
+                                          Padding="{TemplateBinding Padding}">
+                                <ItemsPresenter />
+                            </ScrollViewer>
+                        </ControlTemplate>
+                    </ItemsControl.Template>
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <VirtualizingStackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Command="{Binding DataContext.NavigateToAssetCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                    CommandParameter="{Binding AssetId}"
+                                    ToolTip="{Binding Filename}"
+                                    Cursor="Hand"
+                                    Width="176"
+                                    Height="106"
+                                    Margin="0,0,17,0">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="{x:Type Button}">
+                                        <ContentPresenter />
+                                    </ControlTemplate>
+                                </Button.Template>
+                                <Grid>
+                                    <Border x:Name="CurrentRing"
+                                            CornerRadius="11"
+                                            BorderThickness="2"
+                                            Margin="-3"
+                                            Effect="{DynamicResource PearlGlowShadow}">
+                                        <Border.Style>
+                                            <Style TargetType="{x:Type Border}">
+                                                <Setter Property="BorderBrush" Value="Transparent" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                                        <Setter Property="BorderBrush">
+                                                            <Setter.Value>
+                                                                <DynamicResource ResourceKey="PearlViewerFilmstripCurrentRingBrush" />
+                                                            </Setter.Value>
+                                                        </Setter>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                    </Border>
+                                    <desktop:RoundedClipBorder CornerRadius="9"
+                                                               Background="{DynamicResource PearlPlaceholderBrush}">
+                                        <Grid>
+                                            <!-- The middle of the frame, as a grid tile (T107): an Image filling the item drew the picture
+                                                 from its top, so a portrait photo showed only its top. -->
+                                            <Border RenderOptions.BitmapScalingMode="HighQuality">
+                                                <Border.Background>
+                                                    <ImageBrush ImageSource="{Binding PreviewImage}" Stretch="UniformToFill" />
+                                                </Border.Background>
+                                            </Border>
+                                            <Border Background="{StaticResource PearlViewerFilmstripBadgeBrush}"
+                                                    HorizontalAlignment="Left"
+                                                    VerticalAlignment="Top"
+                                                    CornerRadius="8"
+                                                    Margin="7"
+                                                    Padding="6,1,7,2"
+                                                    Visibility="{Binding ShowBadge, Converter={StaticResource BoolToVisibility}}">
+                                                <TextBlock Style="{StaticResource PearlTileBadgeTextStyle}" Text="{Binding BadgeText}"
+                                                           Foreground="{StaticResource PearlViewerFilmstripBadgeTextBrush}" />
+                                            </Border>
+                                        </Grid>
+                                    </desktop:RoundedClipBorder>
+                                </Grid>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+        </Grid>
+
+        <!-- Info panel -->
+        <Grid Grid.Row="1"
+              Grid.RowSpan="2"
+              Grid.Column="1"
+              Width="335"
+              Margin="0,6,20,24"
+              x:Name="InfoPanel"
+              AutomationProperties.Name="{x:Static loc:Strings.Viewer_MediaDetails}"
+              Visibility="{Binding IsInfoPanelVisible, Converter={StaticResource BoolToVisibility}}">
+            <Border Style="{StaticResource PearlGlassPanelStyle}"
+                    Padding="16,14,16,12">
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel>
+                        <Border Background="{DynamicResource PearlViewerInfoTabsBrush}"
+                                CornerRadius="14"
+                                Padding="3"
+                                Margin="10,0,10,16">
+                            <UniformGrid Columns="2">
+                                <Button Command="{Binding SelectInfoTabCommand}" Content="{x:Static loc:Strings.Viewer_InfoTab}" Height="34">
+                                    <Button.Style>
+                                        <Style TargetType="{x:Type Button}">
+                                            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+                                            <Setter Property="Background" Value="Transparent" />
+                                            <Setter Property="FontSize" Value="{StaticResource PearlFontSizeUi}" />
+                                            <Setter Property="Cursor" Value="Hand" />
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="{x:Type Button}">
+                                                        <Border Background="{TemplateBinding Background}" CornerRadius="11">
+                                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}" />
+                                                        </Border>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsInfoTabSelected}" Value="True">
+                                                    <Setter Property="Foreground" Value="{DynamicResource HighTextBrush}" />
+                                                    <Setter Property="Background" Value="{DynamicResource PearlSegmentActiveBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                                <Button Command="{Binding SelectDetailsTabCommand}" Content="{x:Static loc:Strings.Viewer_DetailsTab}" Height="34">
+                                    <Button.Style>
+                                        <Style TargetType="{x:Type Button}">
+                                            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+                                            <Setter Property="Background" Value="Transparent" />
+                                            <Setter Property="FontSize" Value="{StaticResource PearlFontSizeUi}" />
+                                            <Setter Property="Cursor" Value="Hand" />
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="{x:Type Button}">
+                                                        <Border Background="{TemplateBinding Background}" CornerRadius="11">
+                                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}" />
+                                                        </Border>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsDetailsTabSelected}" Value="True">
+                                                    <Setter Property="Foreground" Value="{DynamicResource HighTextBrush}" />
+                                                    <Setter Property="Background" Value="{DynamicResource PearlSegmentActiveBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                            </UniformGrid>
+                        </Border>
+
+                        <StackPanel Visibility="{Binding IsInfoTabSelected, Converter={StaticResource BoolToVisibility}}">
+                            <Grid Margin="2,0,0,18">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="30" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <desktop:PearlIcon Kind="File" Foreground="{DynamicResource PearlIconBrush}" Margin="0,1,0,0" VerticalAlignment="Top" />
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Style="{StaticResource PearlUiStrongTextStyle}" Text="{Binding Title}"
+                                               Foreground="{DynamicResource HighTextBrush}"
+                                               TextWrapping="NoWrap"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Style="{StaticResource PearlCaptionTextStyle}" Text="{Binding DisplayDateLabel}"
+                                               Foreground="{DynamicResource MutedBrush}"
+                                               Margin="0,5,0,0" />
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- A Live Photo: one short line (the badge on the photo plays it). -->
+                            <Border x:Name="LiveSummary"
+                                    Background="{DynamicResource PearlChoiceSelectedBrush}"
+                                    CornerRadius="10"
+                                    Padding="12,8"
+                                    Margin="0,0,0,16"
+                                    Visibility="{Binding IsLivePhotoMode, Converter={StaticResource BoolToVisibility}}">
+                                <StackPanel Orientation="Horizontal">
+                                    <desktop:PearlIcon Kind="Live" Size="16" Foreground="{DynamicResource PearlIconBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                    <TextBlock Style="{StaticResource PearlUiStrongTextStyle}" Text="{Binding LiveMotionSummary}"
+                                               Foreground="{DynamicResource HighTextBrush}"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
+                            <TextBlock x:Name="LiveHint" Style="{StaticResource PearlCaptionTextStyle}" Text="{Binding LiveHint}"
+                                       Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="2,-8,0,16"
+                                       Visibility="{Binding IsLivePhotoMode, Converter={StaticResource BoolToVisibility}}" />
+
+                            <ItemsControl ItemsSource="{Binding PrimaryMetadataRows}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="2,0,0,11">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="28" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <desktop:PearlIcon Kind="{Binding Icon}"
+                                                               Size="16"
+                                                               Foreground="{DynamicResource PearlIconBrush}"
+                                                               HorizontalAlignment="Left"
+                                                               VerticalAlignment="Center" />
+                                            <TextBlock Style="{StaticResource PearlCaptionTextStyle}" Grid.Column="1"
+                                                       Text="{Binding Label}"
+                                                       Foreground="{DynamicResource MutedBrush}"
+                                                       VerticalAlignment="Center" />
+                                            <TextBlock Style="{StaticResource PearlCaptionTextStyle}" Grid.Column="2"
+                                                       Text="{Binding Value}"
+                                                       Foreground="{DynamicResource TextBrush}"
+                                                       TextAlignment="Right"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       TextWrapping="NoWrap"
+                                                       Margin="12,0,0,0"
+                                                       VerticalAlignment="Center" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <!-- T206: the people on the photo (their frames are on the photo). -->
+                            <StackPanel x:Name="ViewerPeople" Margin="2,14,0,0" Visibility="{Binding HasPeopleOnPhoto, Converter={StaticResource BoolToVisibility}}">
+                                <TextBlock Style="{StaticResource PearlCaptionTextStyle}" Text="{x:Static loc:Strings.Viewer_PeopleOnPhoto}" Foreground="{DynamicResource MutedBrush}" />
+                                <TextBlock x:Name="ViewerPeopleText" Style="{StaticResource PearlCaptionStrongTextStyle}" Text="{Binding PeopleOnPhotoText}" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <!-- T201 (D56): the photo's place, and the way to it on Places. Only when it has one. -->
+                            <StackPanel x:Name="ViewerPlace" Margin="2,14,0,0" Visibility="{Binding HasPlace, Converter={StaticResource BoolToVisibility}}">
+                                <TextBlock Style="{StaticResource PearlCaptionTextStyle}" Text="{x:Static loc:Strings.Viewer_Place}" Foreground="{DynamicResource MutedBrush}" />
+                                <TextBlock x:Name="ViewerPlaceText" Style="{StaticResource PearlCaptionStrongTextStyle}" Text="{Binding PlaceText}" Foreground="{DynamicResource TextBrush}"
+                                           TextWrapping="Wrap" Margin="0,2,0,4" Typography.NumeralAlignment="Tabular" />
+                                <Button x:Name="ViewerShowOnMap" Style="{StaticResource PearlLinkButtonStyle}" Command="{Binding ShowOnMapCommand}" HorizontalAlignment="Left" Padding="0,2">
+                                    <StackPanel Orientation="Horizontal">
+                                        <desktop:PearlIcon Kind="Places" Size="16" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <TextBlock Text="{x:Static loc:Strings.Viewer_ShowOnMap}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <StackPanel Visibility="{Binding IsDetailsTabSelected, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock Text="{x:Static loc:Strings.Details_CapturedMetadata}" Style="{StaticResource PearlEyebrowTextStyle}" Margin="2,0,0,10" />
+                            <Grid Margin="2,0,0,16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="110" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="{x:Static loc:Strings.Details_Camera}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
+                                <TextBlock Grid.Column="1" Text="{Binding CameraLabel}" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" />
+                                <TextBlock Grid.Row="1" Text="{x:Static loc:Strings.Details_Lens}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding LensLabel}" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                                <TextBlock Grid.Row="2" Text="ISO" Foreground="{DynamicResource MutedBrush}" Margin="0,8,0,0" />
+                                <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding IsoLabel}" Foreground="{DynamicResource TextBrush}" Margin="0,8,0,0" />
+                                <TextBlock Grid.Row="3" Text="{x:Static loc:Strings.Details_Aperture}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                                <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding ApertureLabel}" Foreground="{DynamicResource TextBrush}" Margin="0,8,0,0" />
+                                <TextBlock Grid.Row="4" Text="{x:Static loc:Strings.Details_ShutterSpeed}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                                <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding ShutterSpeedLabel}" Foreground="{DynamicResource TextBrush}" Margin="0,8,0,0" />
+                                <TextBlock Grid.Row="5" Text="{x:Static loc:Strings.Details_FocalLength}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                                <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding FocalLengthLabel}" Foreground="{DynamicResource TextBrush}" Margin="0,8,0,0" />
+                            </Grid>
+
+                            <TextBlock Text="{x:Static loc:Strings.Details_LibraryDetails}" Style="{StaticResource PearlEyebrowTextStyle}" Margin="2,0,0,10" />
+                            <StackPanel Margin="2,0,0,0">
+                                <TextBlock Style="{StaticResource PearlCaptionTextStyle}" Text="{x:Static loc:Strings.Details_Imported}" Foreground="{DynamicResource MutedBrush}" />
+                                <TextBlock Text="{Binding ImportedLabel}" Foreground="{DynamicResource TextBrush}" Margin="0,2,0,8" />
+                                <TextBlock Style="{StaticResource PearlCaptionTextStyle}" Text="{x:Static loc:Strings.Details_LocationInLibrary}" Foreground="{DynamicResource MutedBrush}" />
+                                <TextBlock x:Name="LocationInLibrary" Style="{StaticResource PearlCaptionTextStyle}" Text="{Binding LocationInLibraryLabel}" Foreground="{DynamicResource TextBrush}"
+                                           TextWrapping="Wrap" Margin="0,2,0,8" ToolTip="{Binding LocationInLibraryPath}" />
+                                <TextBlock Style="{StaticResource PearlCaptionTextStyle}" Text="{x:Static loc:Strings.Details_LocalCopyNote}"
+                                           Foreground="{DynamicResource MutedBrush}"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+        </Grid>
+    </Grid>
+</Window>

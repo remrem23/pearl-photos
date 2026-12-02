@@ -1,0 +1,197 @@
+<Window x:Class="PearlPhotos.Desktop.AddBackupPlaceWindow"
+        Icon="/PearlPhotos.Desktop;component/Assets/Brand/PearlPhotos.ico"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:desktop="clr-namespace:PearlPhotos.Desktop"
+        xmlns:loc="clr-namespace:PearlPhotos.Core.Localization;assembly=PearlPhotos.Core"
+        Title="{Binding Title}"
+        Width="620"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="Transparent"
+        FontFamily="{StaticResource PearlFontFamily}"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="Auto"
+        TextOptions.TextHintingMode="Auto"
+        Loaded="Window_Loaded">
+    <!-- Add a place for copies (T114, the approved mock): 1 the folder, 2 what Pearl found there (what it will copy, free
+         space, not enough space said before starting, the photos' own drive allowed with a warning, a refusal in words),
+         3 Start copying. Esc closes; nothing happens until Start copying. -->
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+        <Style x:Key="AddStepNumberStyle" TargetType="{x:Type Grid}">
+            <Setter Property="Width" Value="26" />
+            <Setter Property="Height" Value="26" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+            <Setter Property="Margin" Value="0,0,14,0" />
+        </Style>
+        <Style x:Key="AddNoteStyle" TargetType="{x:Type Border}">
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="12,9" />
+            <Setter Property="Margin" Value="0,10,0,0" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+    </Window.Resources>
+    <Border x:Name="AddBackupPlaceDialog"
+            Margin="18"
+            Padding="24"
+            Background="{DynamicResource DialogSurfaceBrush}"
+            BorderBrush="{DynamicResource DialogBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="24"
+            Effect="{DynamicResource DialogShadow}">
+        <StackPanel>
+            <Grid MouseLeftButtonDown="TitleArea_MouseLeftButtonDown">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Style="{StaticResource PearlPageTitleStyle}" Text="{Binding Title}" Foreground="{DynamicResource HighTextBrush}" TextWrapping="Wrap" />
+                <Button Grid.Column="1" Width="32" Height="32" IsCancel="True"
+                        Style="{StaticResource PearlTopbarIconButtonStyle}" ToolTip="{x:Static loc:Strings.Common_Close}" AutomationProperties.Name="{x:Static loc:Strings.Common_Close}">
+                    <desktop:PearlIcon Kind="Close" Size="16" />
+                </Button>
+            </Grid>
+            <TextBlock Style="{StaticResource PearlBodyTextStyle}" Text="{x:Static loc:Strings.BackupsScreen_AddIntro}" Foreground="{DynamicResource MutedBrush}"
+                       TextWrapping="Wrap" Margin="0,6,0,0" />
+
+            <!-- 1: the folder -->
+            <DockPanel Margin="0,20,0,0">
+                <Grid DockPanel.Dock="Left" Style="{StaticResource AddStepNumberStyle}">
+                    <Ellipse Fill="{DynamicResource AccentBrush}" />
+                    <TextBlock Text="1" Style="{StaticResource PearlCaptionStrongTextStyle}" Foreground="{DynamicResource PearlOnAccentTextBrush}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Grid>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource PearlUiStrongTextStyle}" Text="{x:Static loc:Strings.BackupsScreen_AddStep1}" Foreground="{DynamicResource HighTextBrush}" />
+                    <DockPanel Margin="0,8,0,0">
+                        <Button x:Name="ChooseBackupFolderButton" DockPanel.Dock="Right" Content="{x:Static loc:Strings.MainShared_ChooseFolderEllipsis}"
+                                Command="{Binding ChooseFolderCommand}" Style="{StaticResource PearlBarSecondaryButtonStyle}" Margin="10,0,0,0" />
+                        <TextBox x:Name="BackupFolderBox" Text="{Binding Path, UpdateSourceTrigger=PropertyChanged, Delay=400}" Height="40"
+                                 VerticalContentAlignment="Center" ToolTip="{Binding Path}" AutomationProperties.Name="{x:Static loc:Strings.BackupsScreen_AddStep1}" />
+                    </DockPanel>
+                    <TextBlock Style="{StaticResource PearlCaptionTextStyle}" Text="{x:Static loc:Strings.BackupsScreen_AddStep1Hint}" Foreground="{DynamicResource MutedBrush}"
+                               TextWrapping="Wrap" Margin="0,8,0,0" />
+                </StackPanel>
+            </DockPanel>
+
+            <!-- 2: what Pearl found -->
+            <DockPanel Margin="0,22,0,0">
+                <Grid DockPanel.Dock="Left" Style="{StaticResource AddStepNumberStyle}">
+                    <Ellipse Fill="{DynamicResource AccentBrush}" />
+                    <TextBlock Text="2" Style="{StaticResource PearlCaptionStrongTextStyle}" Foreground="{DynamicResource PearlOnAccentTextBrush}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Grid>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource PearlUiStrongTextStyle}" Text="{x:Static loc:Strings.BackupsScreen_AddStep2}" Foreground="{DynamicResource HighTextBrush}" />
+                    <TextBlock Text="{x:Static loc:Strings.BackupsScreen_AddWaitingForFolder}" Foreground="{DynamicResource MutedBrush}"
+                               Margin="0,6,0,0" TextWrapping="Wrap">
+                        <TextBlock.Style>
+                            <Style TargetType="{x:Type TextBlock}" BasedOn="{StaticResource PearlCaptionTextStyle}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding HasCheck}" Value="False" />
+                                            <Condition Binding="{Binding IsChecking}" Value="False" />
+                                        </MultiDataTrigger.Conditions>
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </MultiDataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <TextBlock Style="{StaticResource PearlCaptionTextStyle}" Text="{x:Static loc:Strings.BackupsScreen_AddChecking}" Foreground="{DynamicResource MutedBrush}"
+                               Margin="0,6,0,0" Visibility="{Binding IsChecking, Converter={StaticResource BoolToVisibility}}" />
+
+                    <!-- Refused: the reason, in words. -->
+                    <Border x:Name="AddRefusal" Style="{StaticResource AddNoteStyle}" Background="{DynamicResource PearlDangerChipBrush}" BorderBrush="{DynamicResource PearlDangerChipBorderBrush}"
+                            Visibility="{Binding IsRefused, Converter={StaticResource BoolToVisibility}}">
+                        <DockPanel>
+                            <desktop:PearlIcon DockPanel.Dock="Left" Kind="Warning" Size="16" Foreground="{DynamicResource PearlDangerTextBrush}" VerticalAlignment="Top" Margin="0,1,8,0" />
+                            <TextBlock Style="{StaticResource PearlUiTextStyle}" Text="{Binding RefusalText}" Foreground="{DynamicResource PearlDangerTextBrush}" TextWrapping="Wrap" />
+                        </DockPanel>
+                    </Border>
+
+                    <!-- Fine: what it will copy, free space, and the drive. -->
+                    <StackPanel x:Name="AddFindings" Margin="0,6,0,0">
+                        <StackPanel.Style>
+                            <Style TargetType="{x:Type StackPanel}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding HasCheck}" Value="True" />
+                                            <Condition Binding="{Binding IsRefused}" Value="False" />
+                                        </MultiDataTrigger.Conditions>
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </MultiDataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <TextBlock Style="{StaticResource PearlUiTextStyle}" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap">
+                            <Run Text="{x:Static loc:Strings.BackupsScreen_AddWillCopy}" /> <Run x:Name="AddWillCopy" Text="{Binding WillCopyText, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource HighTextBrush}" />
+                        </TextBlock>
+                        <TextBlock x:Name="AddFree" Style="{StaticResource PearlUiTextStyle}" Text="{Binding FreeText}" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,3,0,0"
+                                   Visibility="{Binding HasFreeText, Converter={StaticResource BoolToVisibility}}" />
+                        <TextBlock Style="{StaticResource PearlCaptionTextStyle}" Text="{x:Static loc:Strings.BackupsScreen_AddThisLibrarysCopy}" Foreground="{DynamicResource MutedBrush}"
+                                   TextWrapping="Wrap" Margin="0,4,0,0" Visibility="{Binding IsThisLibrarysCopy, Converter={StaticResource BoolToVisibility}}" />
+
+                        <Border x:Name="AddOtherDrive" Style="{StaticResource AddNoteStyle}" Background="{DynamicResource PearlSuccessChipBrush}" BorderBrush="{DynamicResource PearlSuccessBorderBrush}"
+                                Visibility="{Binding IsOtherDrive, Converter={StaticResource BoolToVisibility}}">
+                            <DockPanel>
+                                <desktop:PearlIcon DockPanel.Dock="Left" Kind="Check" Size="16" Foreground="{DynamicResource PearlSuccessTextBrush}" VerticalAlignment="Top" Margin="0,1,8,0" />
+                                <TextBlock Style="{StaticResource PearlUiTextStyle}" Text="{x:Static loc:Strings.BackupsScreen_AddOtherDrive}" Foreground="{DynamicResource PearlSuccessTextBrush}" TextWrapping="Wrap" />
+                            </DockPanel>
+                        </Border>
+                        <Border x:Name="AddSameDrive" Style="{StaticResource AddNoteStyle}" Background="{DynamicResource PearlWarningChipBrush}" BorderBrush="{DynamicResource PearlWarningChipBorderBrush}"
+                                Visibility="{Binding IsSameDrive, Converter={StaticResource BoolToVisibility}}">
+                            <DockPanel>
+                                <desktop:PearlIcon DockPanel.Dock="Left" Kind="Warning" Size="16" Foreground="{DynamicResource PearlWarningTextBrush}" VerticalAlignment="Top" Margin="0,1,8,0" />
+                                <TextBlock Style="{StaticResource PearlUiTextStyle}" Text="{x:Static loc:Strings.BackupsScreen_AddSameDrive}" Foreground="{DynamicResource PearlWarningTextBrush}" TextWrapping="Wrap" />
+                            </DockPanel>
+                        </Border>
+                        <Border x:Name="AddShortOfSpace" Style="{StaticResource AddNoteStyle}" Background="{DynamicResource PearlWarningChipBrush}" BorderBrush="{DynamicResource PearlWarningChipBorderBrush}"
+                                Visibility="{Binding IsShortOfSpace, Converter={StaticResource BoolToVisibility}}">
+                            <DockPanel>
+                                <desktop:PearlIcon DockPanel.Dock="Left" Kind="Warning" Size="16" Foreground="{DynamicResource PearlWarningTextBrush}" VerticalAlignment="Top" Margin="0,1,8,0" />
+                                <TextBlock Style="{StaticResource PearlUiTextStyle}" Text="{Binding ShortOfSpaceText}" Foreground="{DynamicResource PearlWarningTextBrush}" TextWrapping="Wrap" />
+                            </DockPanel>
+                        </Border>
+                    </StackPanel>
+                </StackPanel>
+            </DockPanel>
+
+            <!-- 3: start -->
+            <DockPanel Margin="0,22,0,0">
+                <Grid DockPanel.Dock="Left" Style="{StaticResource AddStepNumberStyle}">
+                    <Ellipse Fill="{DynamicResource AccentBrush}" />
+                    <TextBlock Text="3" Style="{StaticResource PearlCaptionStrongTextStyle}" Foreground="{DynamicResource PearlOnAccentTextBrush}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Grid>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource PearlUiStrongTextStyle}" Text="{x:Static loc:Strings.BackupsScreen_AddStep3}" Foreground="{DynamicResource HighTextBrush}" />
+                    <TextBlock Style="{StaticResource PearlCaptionTextStyle}" Text="{x:Static loc:Strings.BackupsScreen_AddStep3Hint}" Foreground="{DynamicResource MutedBrush}"
+                               TextWrapping="Wrap" Margin="0,4,0,0" />
+                    <Border x:Name="AddStartProblem" Style="{StaticResource AddNoteStyle}" Background="{DynamicResource PearlDangerChipBrush}" BorderBrush="{DynamicResource PearlDangerChipBorderBrush}"
+                            Visibility="{Binding HasStartProblem, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Style="{StaticResource PearlUiTextStyle}" Text="{Binding StartProblem}" Foreground="{DynamicResource PearlDangerTextBrush}" TextWrapping="Wrap" />
+                    </Border>
+                </StackPanel>
+            </DockPanel>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
+                <Button x:Name="CancelButton" Content="{x:Static loc:Strings.Common_Cancel}" IsCancel="True"
+                        Style="{StaticResource PearlBarSecondaryButtonStyle}" MinWidth="104" Margin="0,0,10,0" />
+                <Button x:Name="StartCopyingButton" Content="{x:Static loc:Strings.BackupsScreen_AddStart}" Command="{Binding StartCommand}"
+                        Style="{StaticResource PearlBarPrimaryButtonStyle}" MinWidth="170" Margin="0" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

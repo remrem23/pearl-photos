@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" PrivateAssets="all" />
+    <PackageReference Include="xunit" Version="2.5.3" PrivateAssets="all" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.5.3" PrivateAssets="all" />
+    <!-- xunit 2.5.3 pulls NETStandard.Library 1.6.1, whose System.Net.Http 4.3.0 and System.Text.RegularExpressions
+         4.3.0 have known High vulnerabilities (NuGet audit). Pin the patched versions; test project only. -->
+    <PackageReference Include="System.Net.Http" Version="4.3.4" PrivateAssets="all" />
+    <PackageReference Include="System.Text.RegularExpressions" Version="4.3.1" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Fixtures\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PearlPhotos.App\PearlPhotos.App.csproj" />
+    <ProjectReference Include="..\..\src\PearlPhotos.Core\PearlPhotos.Core.csproj" />
+    <ProjectReference Include="..\..\src\PearlPhotos.Storage\PearlPhotos.Storage.csproj" />
+    <ProjectReference Include="..\..\src\PearlPhotos.Import\PearlPhotos.Import.csproj" />
+    <ProjectReference Include="..\..\src\PearlPhotos.Media\PearlPhotos.Media.csproj" />
+    <ProjectReference Include="..\..\src\PearlPhotos.Workers\PearlPhotos.Workers.csproj" />
+    <ProjectReference Include="..\..\src\PearlPhotos.Indexing\PearlPhotos.Indexing.csproj" />
+    <ProjectReference Include="..\..\src\PearlPhotos.Diagnostics\PearlPhotos.Diagnostics.csproj" />
+    <ProjectReference Include="..\..\src\PearlPhotos.Desktop\PearlPhotos.Desktop.csproj" />
+  </ItemGroup>
+
+</Project>

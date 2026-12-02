@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- T118: the update check's helper. Built against the PREVIOUS release's source (it fills a library the way that
+       release does) and against the current one (it snapshots and compares). See scripts/check-upgrade.ps1. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PearlPhotos.Core\PearlPhotos.Core.csproj" />
+    <ProjectReference Include="..\..\src\PearlPhotos.Storage\PearlPhotos.Storage.csproj" />
+    <ProjectReference Include="..\..\src\PearlPhotos.Import\PearlPhotos.Import.csproj" />
+    <ProjectReference Include="..\..\src\PearlPhotos.Media\PearlPhotos.Media.csproj" />
+  </ItemGroup>
+
+</Project>

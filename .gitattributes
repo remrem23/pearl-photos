@@ -1,0 +1,10 @@
+*.cmd text eol=crlf
+# T100: raw test pictures and video streams are bytes, never text (no line-ending conversion).
+*.yuv binary
+*.m2v binary
+*.vob binary
+# T199: the map Pearl ships for Places (PMTiles) and its font glyphs are bytes.
+*.pmtiles binary
+*.pbf binary
+# T205: People's face models are bytes.
+*.onnx binary

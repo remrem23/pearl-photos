@@ -1,0 +1,72 @@
+{
+    "format":  1,
+    "release":  "maps-20261117",
+    "baseUrl":  "https://github.com/remrem23/pearl-photos-releases/releases/download/maps-20261117/",
+    "osmDate":  "2026-11-17",
+    "source":  "Protomaps basemap 4.15.2, build of 20261117.pmtiles",
+    "countries":  [
+                      {
+                          "id":  "GEO",
+                          "nameEn":  "Georgia",
+                          "nameRu":  "Грузия",
+                          "bounds":  [
+                                         39.9783,
+                                         41.0702,
+                                         46.6726,
+                                         43.5698
+                                     ],
+                          "maxZoom":  15,
+                          "size":  64887445,
+                          "sha256":  "faab62fb0def3b633b63f68fd7f1771ff2fbeb470d0a3ef7e21254f49cac13b0",
+                          "parts":  [
+                                        {
+                                            "file":  "GEO.pmtiles",
+                                            "size":  64887445,
+                                            "sha256":  "faab62fb0def3b633b63f68fd7f1771ff2fbeb470d0a3ef7e21254f49cac13b0"
+                                        }
+                                    ]
+                      },
+                      {
+                          "id":  "JPN",
+                          "nameEn":  "Japan",
+                          "nameRu":  "Япония",
+                          "bounds":  [
+                                         123.6798,
+                                         24.2661,
+                                         145.833,
+                                         45.5095
+                                     ],
+                          "maxZoom":  15,
+                          "size":  885978421,
+                          "sha256":  "cbac853ed3f466c571b6c9b67eca4890d9d50de7c3a6d8e195f2fcb2108498a3",
+                          "parts":  [
+                                        {
+                                            "file":  "JPN.pmtiles",
+                                            "size":  885978421,
+                                            "sha256":  "cbac853ed3f466c571b6c9b67eca4890d9d50de7c3a6d8e195f2fcb2108498a3"
+                                        }
+                                    ]
+                      },
+                      {
+                          "id":  "PRT",
+                          "nameEn":  "Portugal",
+                          "nameRu":  "Португалия",
+                          "bounds":  [
+                                         -31.283,
+                                         32.6483,
+                                         -6.2125,
+                                         42.1374
+                                     ],
+                          "maxZoom":  15,
+                          "size":  173728200,
+                          "sha256":  "b38f8117e37db00bf23548262ad45f89de103c2bdaa3b2b8036778ff81ead72d",
+                          "parts":  [
+                                        {
+                                            "file":  "PRT.pmtiles",
+                                            "size":  173728200,
+                                            "sha256":  "b38f8117e37db00bf23548262ad45f89de103c2bdaa3b2b8036778ff81ead72d"
+                                        }
+                                    ]
+                      }
+                  ]
+}

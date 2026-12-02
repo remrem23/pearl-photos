@@ -1,0 +1,30 @@
+<Project>
+  <PropertyGroup>
+    <Version>0.9.0-beta.14</Version>
+    <AssemblyVersion>0.9.0.0</AssemblyVersion>
+    <FileVersion>0.9.0.0</FileVersion>
+    <AssemblyInformationalVersion>$(Version)</AssemblyInformationalVersion>
+    <Company>Pearl Photos</Company>
+    <Product>Pearl Photos</Product>
+    <Authors>Pearl Photos</Authors>
+    <Copyright>Copyright (c) 2026 Pearl Photos</Copyright>
+  </PropertyGroup>
+
+  <!--
+    The local quality gate (scripts/run-local-verification.ps1) sets PEARL_BUILD_ROOT: every project then builds into
+    its own bin and obj folders there, so update-dev.cmd or an IDE build of the same checkout (src/<Project>/bin and
+    obj) never replaces or deletes the files a gate step is running. Unset, nothing changes.
+    WPF's temporary markup project gets BaseIntermediateOutputPath from the real project, so it follows too.
+  -->
+  <PropertyGroup Condition="'$(PEARL_BUILD_ROOT)' != ''">
+    <BaseOutputPath>$([MSBuild]::EnsureTrailingSlash('$(PEARL_BUILD_ROOT)'))bin\$(MSBuildProjectName)\</BaseOutputPath>
+    <BaseIntermediateOutputPath>$([MSBuild]::EnsureTrailingSlash('$(PEARL_BUILD_ROOT)'))obj\$(MSBuildProjectName)\</BaseIntermediateOutputPath>
+    <!-- The usual bin and obj of the project stay out of its sources (their generated files would compile twice). -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);bin\**;obj\**</DefaultItemExcludes>
+  </PropertyGroup>
+  <!-- T10: the release package (scripts/package-release.ps1) keeps .NET's own messages in English and Russian only;
+       the other 11 languages are 15 MB nobody reads. Pearl's own satellite resources are not affected. -->
+  <PropertyGroup Condition="'$(PearlReleasePackage)' == 'true'">
+    <SatelliteResourceLanguages>en;ru</SatelliteResourceLanguages>
+  </PropertyGroup>
+</Project>

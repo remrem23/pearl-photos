@@ -1,0 +1,157 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+    <!-- Pearl type scale (D15, D53). Interface text and section titles: the bundled Inter (static Regular, Medium and
+         SemiBold from the official rsms/inter 4.1 release: WPF cannot use a variable font), the same on every Windows;
+         Segoe UI only if the bundled files could not be read. Large headings (20 px and up): the bundled Inter Display
+         SemiBold. Every text size in the app comes from here: use a named style below (or, for a non-TextBlock control, a
+         PearlFontSize* token). -->
+    <FontFamily x:Key="PearlFontFamily">/PearlPhotos.Desktop;component/Assets/Fonts/#Inter, Segoe UI</FontFamily>
+    <FontFamily x:Key="PearlSectionFontFamily">/PearlPhotos.Desktop;component/Assets/Fonts/#Inter, Segoe UI</FontFamily>
+    <FontFamily x:Key="PearlHeadingFontFamily">/PearlPhotos.Desktop;component/Assets/Fonts/#Inter Display, Segoe UI</FontFamily>
+    <!-- Kept for existing references: large headings. -->
+    <FontFamily x:Key="PearlDisplayFontFamily">/PearlPhotos.Desktop;component/Assets/Fonts/#Inter Display, Segoe UI</FontFamily>
+
+    <sys:Double x:Key="PearlFontSizeDisplay">36</sys:Double>
+    <sys:Double x:Key="PearlFontSizePageTitle">24</sys:Double>
+    <sys:Double x:Key="PearlFontSizeStatNumber">24</sys:Double>
+    <sys:Double x:Key="PearlFontSizeSectionTitle">18</sys:Double>
+    <sys:Double x:Key="PearlFontSizeCardTitle">15</sys:Double>
+    <sys:Double x:Key="PearlFontSizeBody">14</sys:Double>
+    <sys:Double x:Key="PearlFontSizeUi">13</sys:Double>
+    <sys:Double x:Key="PearlFontSizeCaption">12</sys:Double>
+    <!-- The one size under 12: tiny badges on photo tiles and thumbnails (LIVE, VIDEO, RAW, durations). -->
+    <sys:Double x:Key="PearlFontSizeTileBadge">11</sys:Double>
+
+    <!-- Default for every TextBlock: UI text, 13/18. Text mode (T43): Ideal formatting, Auto hinting, Auto rendering
+         (ClearType when Windows has it on) everywhere, the same in every window. Display formatting (GDI-compatible
+         metrics) rounds each letter's width to a whole device pixel: at 125 and 150 % that left uneven gaps between letters
+         and thin broken strokes ("ragged" text). Moving text (the scrubber's bubble, the sticky day header) is placed on
+         whole device pixels. -->
+    <Style TargetType="{x:Type TextBlock}">
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="FontFamily" Value="{StaticResource PearlFontFamily}" />
+        <Setter Property="FontSize" Value="{StaticResource PearlFontSizeUi}" />
+        <Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
+        <Setter Property="LineHeight" Value="18" />
+        <Setter Property="TextOptions.TextFormattingMode" Value="Ideal" />
+        <Setter Property="TextOptions.TextRenderingMode" Value="Auto" />
+        <Setter Property="TextOptions.TextHintingMode" Value="Auto" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+    </Style>
+
+    <!-- Large headings: Inter Display (the text mode of every TextBlock). -->
+    <Style x:Key="PearlHeadingTextBase" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource {x:Type TextBlock}}">
+        <Setter Property="Foreground" Value="{DynamicResource HighTextBrush}" />
+        <Setter Property="FontFamily" Value="{StaticResource PearlHeadingFontFamily}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <!-- Display: the Home hero heading. 36/44. -->
+    <Style x:Key="PearlDisplayTextStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource PearlHeadingTextBase}">
+        <Setter Property="FontSize" Value="{StaticResource PearlFontSizeDisplay}" />
+        <Setter Property="LineHeight" Value="44" />
+    </Style>
+
+    <!-- Page title: every page and dialog title. 24/32. -->
+    <Style x:Key="PearlPageTitleStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource PearlHeadingTextBase}">
+        <Setter Property="FontSize" Value="{StaticResource PearlFontSizePageTitle}" />
+        <Setter Property="LineHeight" Value="32" />
+    </Style>
+
+    <!-- Statistics (counts, sizes) in hero and summary cards. 24/28, tabular digits. -->
+    <Style x:Key="PearlStatNumberStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource PearlHeadingTextBase}">
+        <Setter Property="FontSize" Value="{StaticResource PearlFontSizeStatNumber}" />
+        <Setter Property="LineHeight" Value="28" />
+        <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
+    </Style>
+
+    <!-- Section title, including the day headers of the photo grid. Inter SemiBold 18/24. -->
+    <Style x:Key="PearlSectionTitleStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource {x:Type TextBlock}}">
+        <Setter Property="Foreground" Value="{DynamicResource HighTextBrush}" />
+        <Setter Property="FontFamily" Value="{StaticResource PearlSectionFontFamily}" />
+        <Setter Property="FontSize" Value="{StaticResource PearlFontSizeSectionTitle}" />
+        <Setter Property="LineHeight" Value="24" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="TextWrapping" Value="NoWrap" />
+    </Style>
+
+    <!-- Card title. 15/20. -->
+    <Style x:Key="PearlCardTitleStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource {x:Type TextBlock}}">
+        <Setter Property="Foreground" Value="{DynamicResource HighTextBrush}" />
+        <Setter Property="FontSize" Value="{StaticResource PearlFontSizeCardTitle}" />
+        <Setter Property="LineHeight" Value="20" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="TextWrapping" Value="NoWrap" />
+    </Style>
+
+    <!-- Body: page subtitles, descriptions. 14/20. -->
+    <Style x:Key="PearlBodyTextStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource {x:Type TextBlock}}">
+        <Setter Property="FontSize" Value="{StaticResource PearlFontSizeBody}" />
+        <Setter Property="LineHeight" Value="20" />
+    </Style>
+
+    <Style x:Key="PearlBodyStrongTextStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource PearlBodyTextStyle}">
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <!-- UI: lists, navigation, table cells, small headings. 13/18 (the default); SemiBold when emphasized or active. -->
+    <Style x:Key="PearlUiTextStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource {x:Type TextBlock}}" />
+
+    <Style x:Key="PearlUiStrongTextStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource {x:Type TextBlock}}">
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <!-- Caption: metadata, hints, secondary lines. 12/16. -->
+    <Style x:Key="PearlCaptionTextStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource {x:Type TextBlock}}">
+        <Setter Property="FontSize" Value="{StaticResource PearlFontSizeCaption}" />
+        <Setter Property="LineHeight" Value="16" />
+    </Style>
+
+    <!-- One caption line that is cut with an ellipsis instead of wrapping (T56). -->
+    <Style x:Key="PearlCaptionLineTextStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource PearlCaptionTextStyle}">
+        <Setter Property="TextWrapping" Value="NoWrap" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+
+    <Style x:Key="PearlCaptionStrongTextStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource PearlCaptionTextStyle}">
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <!-- Eyebrow: small group labels. 12/16 SemiBold, sentence case (WPF has no letter spacing, so no capitals). -->
+    <Style x:Key="PearlEyebrowTextStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource PearlCaptionTextStyle}">
+        <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <!-- Badge: counts, badges, the year labels of the photo timeline. 12/16 Inter Medium, tabular digits (a count that
+         changes keeps its width). -->
+    <Style x:Key="PearlBadgeTextStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource PearlCaptionTextStyle}">
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
+    </Style>
+
+    <!-- Tile badge: the only text under 12 px, for tiny badges on photo tiles and thumbnails. 11/14 SemiBold. -->
+    <Style x:Key="PearlTileBadgeTextStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource {x:Type TextBlock}}">
+        <Setter Property="FontSize" Value="{StaticResource PearlFontSizeTileBadge}" />
+        <Setter Property="LineHeight" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
+    </Style>
+
+    <Style x:Key="PearlMetadataLabelStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource PearlCaptionTextStyle}">
+        <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+        <Setter Property="TextWrapping" Value="NoWrap" />
+        <Setter Property="Margin" Value="0,0,10,8" />
+    </Style>
+
+    <Style x:Key="PearlMetadataValueStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource PearlCaptionTextStyle}">
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="TextWrapping" Value="NoWrap" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="TextAlignment" Value="Right" />
+        <Setter Property="Margin" Value="10,0,0,8" />
+    </Style>
+</ResourceDictionary>

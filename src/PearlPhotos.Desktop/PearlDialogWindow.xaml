@@ -1,0 +1,111 @@
+<Window x:Class="PearlPhotos.Desktop.PearlDialogWindow"
+        Icon="/PearlPhotos.Desktop;component/Assets/Brand/PearlPhotos.ico"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:desktop="clr-namespace:PearlPhotos.Desktop"
+        xmlns:loc="clr-namespace:PearlPhotos.Core.Localization;assembly=PearlPhotos.Core"
+        Title="{Binding Title}"
+        Width="540"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="Transparent"
+        FontFamily="{StaticResource PearlFontFamily}"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="Auto"
+        TextOptions.TextHintingMode="Auto"
+        Loaded="Window_Loaded"
+        PreviewKeyDown="Window_PreviewKeyDown">
+    <!-- A question before Pearl acts (T66), in Pearl's own card instead of Windows' message box: the question, a sentence,
+         the details with their icons, then Cancel and the action by name on the right. Esc cancels; Enter presses the
+         action, except for a destructive one, where Cancel has the focus. -->
+    <Window.Resources>
+        <!-- Its own converter, so the crash dialog does not depend on App.xaml's. -->
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+    </Window.Resources>
+    <Border x:Name="PearlDialog"
+            Margin="18"
+            Padding="24"
+            Background="{DynamicResource DialogSurfaceBrush}"
+            BorderBrush="{DynamicResource DialogBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="24"
+            Effect="{DynamicResource DialogShadow}">
+        <StackPanel>
+            <Grid MouseLeftButtonDown="TitleArea_MouseLeftButtonDown" Background="Transparent">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <!-- The icon says what the question is about: the accent for an action, red for a removal, grey for news. -->
+                <Border x:Name="DialogIconDisc" Width="40" Height="40" CornerRadius="20" VerticalAlignment="Top" Margin="0,0,14,0">
+                    <Border.Style>
+                        <Style TargetType="{x:Type Border}">
+                            <Setter Property="Background" Value="{DynamicResource PearlChoiceSelectedBrush}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Kind}" Value="{x:Static desktop:ConfirmationKind.Destructive}">
+                                    <Setter Property="Background" Value="{DynamicResource PearlDangerChipBrush}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Kind}" Value="{x:Static desktop:ConfirmationKind.Info}">
+                                    <Setter Property="Background" Value="{DynamicResource PearlStatChipBrush}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <desktop:PearlIcon x:Name="DialogIcon" Kind="{Binding Icon}" Size="20" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <desktop:PearlIcon.Style>
+                            <Style TargetType="{x:Type desktop:PearlIcon}">
+                                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Kind}" Value="{x:Static desktop:ConfirmationKind.Destructive}">
+                                        <Setter Property="Foreground" Value="{DynamicResource PearlIconDangerBrush}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Kind}" Value="{x:Static desktop:ConfirmationKind.Info}">
+                                        <Setter Property="Foreground" Value="{DynamicResource PearlIconBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </desktop:PearlIcon.Style>
+                    </desktop:PearlIcon>
+                </Border>
+                <TextBlock x:Name="DialogTitle" Grid.Column="1" Style="{StaticResource PearlSectionTitleStyle}" Text="{Binding Title}"
+                           Foreground="{DynamicResource HighTextBrush}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <Button Grid.Column="2" Width="32" Height="32" IsCancel="True" Click="Cancel_Click" Style="{StaticResource PearlTopbarIconButtonStyle}" ToolTip="{x:Static loc:Strings.Common_Close}"
+                        VerticalAlignment="Top" Margin="8,0,0,0">
+                    <desktop:PearlIcon Kind="Close" Size="16" />
+                </Button>
+            </Grid>
+
+            <TextBlock x:Name="DialogMessage" Style="{StaticResource PearlUiTextStyle}" Text="{Binding Message}" Foreground="{DynamicResource TextBrush}"
+                       TextWrapping="Wrap" Margin="54,10,0,0"
+                       Visibility="{Binding HasMessage, Converter={StaticResource BoolToVisibility}}" />
+
+            <ItemsControl x:Name="DialogLines" ItemsSource="{Binding Lines}" Margin="54,12,0,0" Focusable="False"
+                          Visibility="{Binding HasLines, Converter={StaticResource BoolToVisibility}}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <DockPanel Margin="0,0,0,8" ToolTip="{Binding ToolTip}">
+                            <desktop:PearlIcon DockPanel.Dock="Left" Kind="{Binding Icon}" Size="16" Foreground="{DynamicResource PearlIconBrush}"
+                                               VerticalAlignment="Top" Margin="0,1,10,0" />
+                            <TextBlock Style="{StaticResource PearlUiTextStyle}" Text="{Binding Text}" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" />
+                        </DockPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+                <Button x:Name="CancelButton" Content="{Binding CancelText}" IsCancel="True" Click="Cancel_Click" Style="{StaticResource PearlBarSecondaryButtonStyle}"
+                        MinWidth="104" Margin="0,0,10,0" />
+                <!-- The action by name: the solid accent button (Enter), or the danger button for a removal (set by the window). -->
+                <Button x:Name="ConfirmButton" Content="{Binding ConfirmText}" MinWidth="150" Click="Confirm_Click"
+                        Style="{StaticResource PearlAccentButtonStyle}" IsDefault="True" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

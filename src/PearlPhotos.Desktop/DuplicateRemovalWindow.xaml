@@ -1,0 +1,223 @@
+<Window x:Class="PearlPhotos.Desktop.DuplicateRemovalWindow"
+        Icon="/PearlPhotos.Desktop;component/Assets/Brand/PearlPhotos.ico"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:desktop="clr-namespace:PearlPhotos.Desktop"
+        xmlns:storage="clr-namespace:PearlPhotos.Storage;assembly=PearlPhotos.Storage"
+        xmlns:loc="clr-namespace:PearlPhotos.Core.Localization;assembly=PearlPhotos.Core"
+        Title="{Binding Title}"
+        Width="600"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="Transparent"
+        FontFamily="{StaticResource PearlFontFamily}"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="Auto"
+        TextOptions.TextHintingMode="Auto"
+        Loaded="Window_Loaded">
+    <!-- The confirmation before a duplicate copy is removed (T13c): the same Pearl dialog as the album dialogs. Which copy
+         stays, which go and where; for copies in the person's folders the choice of D10 (only when there are any; the
+         Recycle Bin is off with Windows' reason where it can't be used); favorites and albums move to the kept copy (on by
+         default). Cancel has the focus and Esc cancels; the red button is the only way on. -->
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+        <desktop:EnumMatchConverter x:Key="ModeIs" />
+        <!-- The place tag of a line, as on the copy's card: Pearl Originals (accent), Your folder (grey), a problem (amber). -->
+        <Style x:Key="DialogPlaceTagStyle" TargetType="{x:Type Border}">
+            <Setter Property="CornerRadius" Value="11" />
+            <Setter Property="Padding" Value="9,2" />
+            <Setter Property="Margin" Value="8,0,0,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Background" Value="{DynamicResource PearlNeutralChipBrush}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Copy.PlaceTone}" Value="{x:Static desktop:DuplicatePlaceTone.Accent}">
+                    <Setter Property="Background" Value="{DynamicResource PearlChoiceSelectedBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Copy.PlaceTone}" Value="{x:Static desktop:DuplicatePlaceTone.Warning}">
+                    <Setter Property="Background" Value="{DynamicResource PearlWarningChipBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="DialogPlaceTagTextStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource PearlCaptionStrongTextStyle}">
+            <Setter Property="Foreground" Value="{DynamicResource PearlNeutralTextBrush}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Copy.PlaceTone}" Value="{x:Static desktop:DuplicatePlaceTone.Accent}">
+                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Copy.PlaceTone}" Value="{x:Static desktop:DuplicatePlaceTone.Warning}">
+                    <Setter Property="Foreground" Value="{DynamicResource PearlWarningTextBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- An option Windows can't offer here stays visible, faded, with its reason. -->
+        <Style x:Key="DuplicateChoiceCardStyle" TargetType="{x:Type RadioButton}" BasedOn="{StaticResource PearlChoiceCardStyle}">
+            <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
+            <Style.Triggers>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.72" />
+                    <Setter Property="Cursor" Value="No" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+    <Border x:Name="DuplicateRemovalDialog"
+            Margin="18"
+            Padding="24"
+            Background="{DynamicResource DialogSurfaceBrush}"
+            BorderBrush="{DynamicResource DialogBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="24"
+            Effect="{DynamicResource DialogShadow}">
+        <StackPanel>
+            <Grid MouseLeftButtonDown="TitleArea_MouseLeftButtonDown">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="DialogTitle" Style="{StaticResource PearlPageTitleStyle}" Text="{Binding Title}"
+                           Foreground="{DynamicResource HighTextBrush}" />
+                <Button Grid.Column="1"
+                        Width="32"
+                        Height="32"
+                        IsCancel="True"
+                        Style="{StaticResource PearlTopbarIconButtonStyle}"
+                        ToolTip="{x:Static loc:Strings.Common_Close}">
+                    <desktop:PearlIcon Kind="Close" Size="16" />
+                </Button>
+            </Grid>
+
+            <!-- T180, many groups: one copy stays in each, and the space freed (no list of every file). -->
+            <TextBlock x:Name="DialogBulkSubtitle" Style="{StaticResource PearlUiTextStyle}" Text="{Binding BulkSubtitle}" Foreground="{DynamicResource MutedBrush}"
+                       TextWrapping="Wrap" Margin="0,8,0,0" Visibility="{Binding IsBulk, Converter={StaticResource BoolToVisibility}}" />
+
+            <!-- The files: the copy that stays, and each copy that goes and where. -->
+            <Border Margin="0,18,0,0" Visibility="{Binding IsSingle, Converter={StaticResource BoolToVisibility}}"
+                    Padding="14,10"
+                    Background="{DynamicResource PearlStatChipBrush}"
+                    BorderBrush="{DynamicResource PearlStatChipBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="14">
+                <ItemsControl x:Name="DialogFiles" ItemsSource="{Binding Lines}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <!-- As on the copy's card: the place in bold with its tag, where the copy goes on the right, and
+                             the path inside the place under it on one line (shortened in the middle; the full path in the
+                             tooltip). -->
+                        <DataTemplate DataType="{x:Type desktop:DuplicateRemovalLine}">
+                            <DockPanel x:Name="DialogFileLine" Margin="0,5" Background="Transparent" ToolTip="{Binding Path}">
+                                <desktop:PearlIcon x:Name="Mark" DockPanel.Dock="Left" Kind="Check" Size="16"
+                                                   Foreground="{DynamicResource PearlSuccessTextBrush}" VerticalAlignment="Top" Margin="0,2,8,0" />
+                                <StackPanel>
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Right" Style="{StaticResource PearlCaptionTextStyle}" Text="{Binding Destination}"
+                                                   Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock x:Name="Label" Style="{StaticResource PearlUiStrongTextStyle}" Text="{Binding Label}"
+                                                       Foreground="{DynamicResource PearlSuccessTextBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                            <TextBlock Style="{StaticResource PearlUiStrongTextStyle}" Text="{Binding Copy.PlaceName}" Foreground="{DynamicResource HighTextBrush}"
+                                                       TextTrimming="CharacterEllipsis" MaxWidth="200" VerticalAlignment="Center" />
+                                            <Border Style="{StaticResource DialogPlaceTagStyle}">
+                                                <TextBlock Style="{StaticResource DialogPlaceTagTextStyle}" Text="{Binding Copy.PlaceTag}" />
+                                            </Border>
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <TextBlock x:Name="DialogFilePath" Style="{StaticResource PearlCaptionTextStyle}" Text="{Binding CompactPath}"
+                                               Foreground="{DynamicResource TextBrush}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
+                                </StackPanel>
+                            </DockPanel>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding IsKeep}" Value="False">
+                                    <Setter TargetName="Mark" Property="Kind" Value="Close" />
+                                    <Setter TargetName="Mark" Property="Foreground" Value="{DynamicResource PearlDangerTextBrush}" />
+                                    <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource PearlDangerTextBrush}" />
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Border>
+
+            <!-- Copies in the person's folders: the choice of D10, each time. -->
+            <StackPanel x:Name="FolderChoice" Margin="0,18,0,0" PreviewKeyDown="FolderChoice_PreviewKeyDown"
+                        Visibility="{Binding HasLibraryFolderCopies, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock x:Name="FolderChoiceTitle" Style="{StaticResource PearlUiStrongTextStyle}" Text="{Binding FolderChoiceTitle}" Foreground="{DynamicResource HighTextBrush}" />
+                <!-- T179: both options show the one Mode (a group of their own each: WPF's group did not untick the other
+                     through the binding; the Mode does). -->
+                <RadioButton x:Name="RecycleBinOption"
+                             GroupName="DuplicateRemovalRecycleBin"
+                             Style="{StaticResource DuplicateChoiceCardStyle}"
+                             IsChecked="{Binding Mode, Converter={StaticResource ModeIs}, ConverterParameter={x:Static storage:DuplicateRemovalMode.WindowsRecycleBin}}"
+                             Checked="Option_Changed" Unchecked="Option_Changed"
+                             IsEnabled="{Binding CanUseRecycleBin}"
+                             Margin="0,10,0,0">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource PearlUiStrongTextStyle}" Text="{x:Static loc:Strings.DuplicateRemoval_MoveToRecycleBin}" Foreground="{DynamicResource HighTextBrush}" />
+                        <TextBlock Style="{StaticResource PearlCaptionTextStyle}" Text="{x:Static loc:Strings.DuplicateRemoval_MoveToRecycleBinCaption}"
+                                   Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                        <DockPanel Margin="0,6,0,0" Visibility="{Binding HasRecycleBinUnavailableReason, Converter={StaticResource BoolToVisibility}}">
+                            <desktop:PearlIcon DockPanel.Dock="Left" Kind="Info" Size="16" Foreground="{DynamicResource PearlWarningTextBrush}"
+                                               VerticalAlignment="Top" Margin="0,0,6,0" />
+                            <TextBlock x:Name="RecycleBinUnavailableReason" Style="{StaticResource PearlCaptionTextStyle}"
+                                       Text="{Binding RecycleBinUnavailableReason}" Foreground="{DynamicResource PearlWarningTextBrush}" TextWrapping="Wrap" />
+                        </DockPanel>
+                    </StackPanel>
+                </RadioButton>
+                <RadioButton x:Name="PearlOnlyOption"
+                             GroupName="DuplicateRemovalPearlOnly"
+                             Style="{StaticResource DuplicateChoiceCardStyle}"
+                             IsChecked="{Binding Mode, Converter={StaticResource ModeIs}, ConverterParameter={x:Static storage:DuplicateRemovalMode.PearlTrashOnly}}"
+                             Checked="Option_Changed" Unchecked="Option_Changed"
+                             Margin="0,8,0,0">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource PearlUiStrongTextStyle}" Text="{x:Static loc:Strings.DuplicateRemoval_RemoveFromPearlOnly}" Foreground="{DynamicResource HighTextBrush}" />
+                        <TextBlock Style="{StaticResource PearlCaptionTextStyle}" Text="{x:Static loc:Strings.DuplicateRemoval_RemoveFromPearlOnlyCaption}"
+                                   Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                    </StackPanel>
+                </RadioButton>
+                <!-- T180: copies the Windows Recycle Bin can't take (a removable or network drive…), said with the Recycle Bin
+                     chosen: they are only removed from Pearl, none left out silently. -->
+                <DockPanel x:Name="NotToRecycleBin" Margin="0,8,0,0" Visibility="{Binding HasNotToRecycleBin, Converter={StaticResource BoolToVisibility}}">
+                    <desktop:PearlIcon DockPanel.Dock="Left" Kind="Info" Size="16" Foreground="{DynamicResource PearlWarningTextBrush}" VerticalAlignment="Top" Margin="0,1,6,0" />
+                    <TextBlock Style="{StaticResource PearlCaptionTextStyle}" Text="{Binding NotToRecycleBinText}" Foreground="{DynamicResource PearlWarningTextBrush}" TextWrapping="Wrap" />
+                </DockPanel>
+            </StackPanel>
+
+            <DockPanel Margin="0,14,0,0" Visibility="{Binding HasOriginalsCopies, Converter={StaticResource BoolToVisibility}}">
+                <desktop:PearlIcon DockPanel.Dock="Left" Kind="Trash" Size="16" Foreground="{DynamicResource PearlIconBrush}" VerticalAlignment="Top" Margin="0,1,8,0" />
+                <TextBlock x:Name="OriginalsNote" Style="{StaticResource PearlUiTextStyle}" Text="{Binding OriginalsNote}" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" />
+            </DockPanel>
+
+            <CheckBox x:Name="TransferMemberships"
+                      Style="{StaticResource PearlOptionCheckBoxStyle}"
+                      IsChecked="{Binding TransferMemberships}"
+                      Margin="0,16,0,0">
+                <TextBlock Text="{x:Static loc:Strings.DuplicateRemoval_TransferMemberships}" TextWrapping="Wrap" />
+            </CheckBox>
+
+            <DockPanel Margin="0,14,0,0">
+                <desktop:PearlIcon DockPanel.Dock="Left" Kind="Privacy" Size="16" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Top" Margin="0,1,8,0" />
+                <TextBlock Style="{StaticResource PearlCaptionTextStyle}" Text="{Binding RecheckNote}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
+            </DockPanel>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+                <Button x:Name="CancelButton"
+                        Content="{x:Static loc:Strings.Common_Cancel}"
+                        IsCancel="True"
+                        Style="{StaticResource PearlBarSecondaryButtonStyle}"
+                        MinWidth="104"
+                        Margin="0,0,10,0" />
+                <Button x:Name="RemoveButton"
+                        Content="{Binding ConfirmText}"
+                        Style="{StaticResource PearlDangerSolidButtonStyle}"
+                        MinWidth="150"
+                        Click="Remove_Click" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

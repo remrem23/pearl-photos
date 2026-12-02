@@ -1,0 +1,568 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Pearl Dark (T14c, D14): the same Pearl at night. The same keys as Pearl Light (PearlGlassBrushes.xaml), by role:
+         a deep near-black with a lilac cast (never pure black, never grey), soft glass panels a little lighter than it with
+         a thin light edge, warm white text and a muted grey-lilac (small text at least 4.5:1), a lighter lilac accent that
+         reads on the dark, quieter status colours. Photo overlays are the same in every theme. -->
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="PearlPhotoOverlays.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <Color x:Key="ObsidianGraphiteColor">#FF111317</Color>
+    <Color x:Key="GraphiteGlassColor">#FF1B1F27</Color>
+    <Color x:Key="MidnightPearlColor">#FF23283A</Color>
+    <Color x:Key="SmokeSilverColor">#FF8A8FA0</Color>
+    <Color x:Key="FrostGrayColor">#FF3A3748</Color>
+    <Color x:Key="PearlWhiteColor">#FFF4F1FA</Color>
+    <Color x:Key="IridescentLilacColor">#FFB8A6FF</Color>
+    <Color x:Key="AquaPearlColor">#FF8FD3D6</Color>
+    <Color x:Key="RoseShellColor">#FFE0A9BC</Color>
+    <Color x:Key="MoonlightBlueColor">#FF8FAFD6</Color>
+    <Color x:Key="SuccessMintColor">#FF6FCF9E</Color>
+    <Color x:Key="WarningAmberColor">#FFE3B964</Color>
+    <Color x:Key="DangerCoralColor">#FFF27E8B</Color>
+
+    <SolidColorBrush x:Key="ObsidianGraphiteBrush" Color="{StaticResource ObsidianGraphiteColor}" />
+    <SolidColorBrush x:Key="GraphiteGlassBrush" Color="{StaticResource GraphiteGlassColor}" />
+    <SolidColorBrush x:Key="MidnightPearlBrush" Color="{StaticResource MidnightPearlColor}" />
+    <SolidColorBrush x:Key="SmokeSilverBrush" Color="{StaticResource SmokeSilverColor}" />
+    <SolidColorBrush x:Key="FrostGrayBrush" Color="{StaticResource FrostGrayColor}" />
+    <SolidColorBrush x:Key="PearlWhiteBrush" Color="{StaticResource PearlWhiteColor}" />
+    <SolidColorBrush x:Key="IridescentLilacBrush" Color="{StaticResource IridescentLilacColor}" />
+    <SolidColorBrush x:Key="AquaPearlBrush" Color="{StaticResource AquaPearlColor}" />
+    <SolidColorBrush x:Key="RoseShellBrush" Color="{StaticResource RoseShellColor}" />
+    <SolidColorBrush x:Key="MoonlightBlueBrush" Color="{StaticResource MoonlightBlueColor}" />
+    <SolidColorBrush x:Key="SuccessMintBrush" Color="{StaticResource SuccessMintColor}" />
+    <SolidColorBrush x:Key="WarningAmberBrush" Color="{StaticResource WarningAmberColor}" />
+    <SolidColorBrush x:Key="DangerCoralBrush" Color="{StaticResource DangerCoralColor}" />
+
+    <SolidColorBrush x:Key="AppBackgroundBrush" Color="#FF100F17" />
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#EB1D1B28" />
+    <SolidColorBrush x:Key="PanelBrush" Color="#E61A1825" />
+    <SolidColorBrush x:Key="MutedBrush" Color="#FFA59FB8" />
+    <SolidColorBrush x:Key="TextBrush" Color="#FFE3DFEC" />
+    <SolidColorBrush x:Key="HighTextBrush" Color="#FFF6F3FB" />
+    <SolidColorBrush x:Key="AccentBrush" Color="#FFA391FF" />
+    <SolidColorBrush x:Key="SecondaryAccentBrush" Color="#FF6CC6CF" />
+    <SolidColorBrush x:Key="SuccessBrush" Color="{StaticResource SuccessMintColor}" />
+    <SolidColorBrush x:Key="WarningBrush" Color="{StaticResource WarningAmberColor}" />
+    <SolidColorBrush x:Key="DangerBrush" Color="{StaticResource DangerCoralColor}" />
+    <SolidColorBrush x:Key="GlassBorderBrush" Color="#2EE6DFFF" />
+    <SolidColorBrush x:Key="SoftBorderBrush" Color="#1FE6DFFF" />
+    <SolidColorBrush x:Key="DisabledTextBrush" Color="#80A59FB8" />
+    <SolidColorBrush x:Key="PlaceholderTextBrush" Color="#FF9B95AE" />
+    <SolidColorBrush x:Key="DangerSurfaceBrush" Color="#FF35191F" />
+
+    <!-- Icons: the one grey of icons, Strong for glass buttons, the tints of the round icon badges (a little lighter than
+         in Light, to read on the dark), the duotone layer (the accent at low opacity). -->
+    <SolidColorBrush x:Key="PearlIconBrush" Color="#FFB2ACC4" />
+    <SolidColorBrush x:Key="PearlIconStrongBrush" Color="#FFE8E4F2" />
+    <SolidColorBrush x:Key="PearlIconLilacBrush" Color="#FFAA9CF2" />
+    <SolidColorBrush x:Key="PearlIconTealBrush" Color="#FF62C2C8" />
+    <SolidColorBrush x:Key="PearlIconRoseBrush" Color="#FFEE8DA1" />
+    <SolidColorBrush x:Key="PearlIconIndigoBrush" Color="#FF929EE0" />
+    <SolidColorBrush x:Key="PearlIconBlueBrush" Color="#FF82A8F5" />
+    <SolidColorBrush x:Key="PearlIconSkyBrush" Color="#FF8DAAEC" />
+    <SolidColorBrush x:Key="PearlIconSuccessBrush" Color="#FF5CC690" />
+    <SolidColorBrush x:Key="PearlIconDangerBrush" Color="#FFF0737D" />
+    <SolidColorBrush x:Key="PearlIconInverseBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="PearlIconDuotoneBrush" Color="#FFA391FF" Opacity="0.24" />
+    <SolidColorBrush x:Key="PearlLinkBrush" Color="#FF93ADF7" />
+
+    <!-- The icon tile of a page header. -->
+    <SolidColorBrush x:Key="PearlHeaderTileBrush" Color="#C8262333" />
+    <SolidColorBrush x:Key="PearlHeaderTileBorderBrush" Color="#33E6DFFF" />
+
+    <!-- Toolbar surfaces: the track behind the view-mode toggles and the fill of toolbar controls (sort box). -->
+    <SolidColorBrush x:Key="PearlSegmentTrackBrush" Color="#8C15141E" />
+    <SolidColorBrush x:Key="PearlSegmentTrackBorderBrush" Color="#29E6DFFF" />
+    <SolidColorBrush x:Key="PearlToolbarSurfaceBrush" Color="#C2262333" />
+
+    <!-- Solid buttons: white text at least 4.5:1 on the accent (4.9:1) and the danger (5.0:1); hover and pressed are
+         darker; disabled is a dim fill with muted text. -->
+    <SolidColorBrush x:Key="PearlAccentSolidBrush" Color="#FF6D58E4" />
+    <SolidColorBrush x:Key="PearlAccentSolidHoverBrush" Color="#FF5F4AD6" />
+    <SolidColorBrush x:Key="PearlAccentSolidPressedBrush" Color="#FF523FC2" />
+    <SolidColorBrush x:Key="PearlAccentSolidDisabledBrush" Color="#FF2C2840" />
+    <SolidColorBrush x:Key="PearlOnAccentTextBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="PearlOnAccentDisabledTextBrush" Color="#FF8E87AE" />
+    <SolidColorBrush x:Key="PearlDangerSolidBrush" Color="#FFC93A4A" />
+    <SolidColorBrush x:Key="PearlDangerSolidHoverBrush" Color="#FFB4303F" />
+    <SolidColorBrush x:Key="PearlDangerSolidPressedBrush" Color="#FFA02A38" />
+
+    <!-- The folder illustration: back and front of the folder (a deeper blue, lit from the top). -->
+    <LinearGradientBrush x:Key="PearlFolderArtBackBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#FF5D7EC0" Offset="0" />
+        <GradientStop Color="#FF3F5C9E" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="PearlFolderArtBackStrokeBrush" Color="#FF6F8FD0" />
+    <LinearGradientBrush x:Key="PearlFolderArtFrontBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#FF8EAAE2" Offset="0" />
+        <GradientStop Color="#FF5875B5" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="PearlFolderArtFrontStrokeBrush" Color="#FF9DB6EA" />
+
+    <!-- The iPhone illustration: its body, the screen and its glow, the notch; a grey screen while no iPhone is
+         connected. The phone is dark in both themes; its frame gets a lighter edge to stand off the dark page. -->
+    <SolidColorBrush x:Key="PearlPhoneArtShadowBrush" Color="#FF07070B" />
+    <SolidColorBrush x:Key="PearlPhoneArtFrameBrush" Color="#FF15141C" />
+    <SolidColorBrush x:Key="PearlPhoneArtFrameStrokeBrush" Color="#FF4A4660" />
+    <SolidColorBrush x:Key="PearlPhoneArtNotchBrush" Color="#FF06060A" />
+    <RadialGradientBrush x:Key="PearlPhoneArtScreenBrush" Center="0.5,0.62" GradientOrigin="0.62,0.48" RadiusX="0.9" RadiusY="0.62">
+        <GradientStop Color="#FFB9A6FF" Offset="0" />
+        <GradientStop Color="#FF6E5BD6" Offset="0.34" />
+        <GradientStop Color="#FF2B2466" Offset="0.72" />
+        <GradientStop Color="#FF151432" Offset="1" />
+    </RadialGradientBrush>
+    <RadialGradientBrush x:Key="PearlPhoneArtGlowBrush" GradientOrigin="0.72,0.28">
+        <GradientStop Color="#FFCFC2FF" Offset="0" />
+        <GradientStop Color="#FF7A66DC" Offset="0.45" />
+        <GradientStop Color="#FF2C2470" Offset="1" />
+    </RadialGradientBrush>
+    <RadialGradientBrush x:Key="PearlPhoneArtScreenOffBrush" Center="0.5,0.62" GradientOrigin="0.62,0.48" RadiusX="0.9" RadiusY="0.62">
+        <GradientStop Color="#FF7C8091" Offset="0" />
+        <GradientStop Color="#FF4D5263" Offset="0.5" />
+        <GradientStop Color="#FF262A36" Offset="1" />
+    </RadialGradientBrush>
+
+    <!-- A status chip: ready or done (green), waiting or to act (the warning chip), failed (red), off (grey). Dim fills,
+         light text of the same hue. -->
+    <SolidColorBrush x:Key="PearlSuccessChipBrush" Color="#FF16302A" />
+    <SolidColorBrush x:Key="PearlSuccessTextBrush" Color="#FF86D9AE" />
+    <SolidColorBrush x:Key="PearlSuccessBorderBrush" Color="#FF3E7F62" />
+    <SolidColorBrush x:Key="PearlDangerChipBorderBrush" Color="#FF5C2A35" />
+    <SolidColorBrush x:Key="PearlDangerChipBrush" Color="#FF35191F" />
+    <SolidColorBrush x:Key="PearlDangerTextBrush" Color="#FFFF9AA6" />
+    <SolidColorBrush x:Key="PearlNeutralChipBrush" Color="#FF282634" />
+    <SolidColorBrush x:Key="PearlNeutralTextBrush" Color="#FFBAB4CB" />
+
+    <!-- Result figures: a quiet chip, and a warning one. -->
+    <SolidColorBrush x:Key="PearlStatChipBrush" Color="#FF221F2E" />
+    <SolidColorBrush x:Key="PearlStatChipBorderBrush" Color="#FF332F44" />
+    <SolidColorBrush x:Key="PearlWarningChipBrush" Color="#FF33281A" />
+    <SolidColorBrush x:Key="PearlWarningChipBorderBrush" Color="#FF5A4524" />
+    <SolidColorBrush x:Key="PearlWarningTextBrush" Color="#FFEDC07E" />
+
+    <!-- Cards of a page; a chosen choice card's fill. -->
+    <SolidColorBrush x:Key="PearlCardBrush" Color="#C8211F2D" />
+    <!-- A card holding a list with a header pinned over it (iPhone Import's picker, T68): solid, nothing shows through. -->
+    <SolidColorBrush x:Key="PearlPickerCardBrush" Color="#FF1D1B28" />
+    <SolidColorBrush x:Key="PearlCardBorderBrush" Color="#2EE6DFFF" />
+    <SolidColorBrush x:Key="PearlChoiceSelectedBrush" Color="#B32E2752" />
+    <!-- The dashed outline of a drop zone, and its fill while a folder is dragged over it. -->
+    <SolidColorBrush x:Key="PearlDropZoneBorderBrush" Color="#FF4A4660" />
+    <SolidColorBrush x:Key="PearlDropZoneActiveBrush" Color="#B32E2752" />
+    <!-- Progress of long work: the track, the pearl fill, and the soft shimmer travelling along the fill. -->
+    <SolidColorBrush x:Key="PearlProgressTrackBrush" Color="#FF2A2639" />
+    <LinearGradientBrush x:Key="PearlProgressFillBrush" StartPoint="0,0.5" EndPoint="1,0.5">
+        <GradientStop Color="#FF9582F0" Offset="0" />
+        <GradientStop Color="#FFA897F4" Offset="0.55" />
+        <GradientStop Color="#FF7FC2D6" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="PearlProgressShimmerBrush" StartPoint="0,0.5" EndPoint="1,0.5">
+        <GradientStop Color="#00FFFFFF" Offset="0" />
+        <GradientStop Color="#66FFFFFF" Offset="0.5" />
+        <GradientStop Color="#00FFFFFF" Offset="1" />
+    </LinearGradientBrush>
+
+    <!-- The sticky day header over the photo grid: a glass band the photos scroll under, and its hairline. -->
+    <SolidColorBrush x:Key="PearlStickyHeaderBrush" Color="#EB16151F" />
+    <SolidColorBrush x:Key="PearlStickyHeaderBorderBrush" Color="#29E6DFFF" />
+
+    <!-- The year scrubber: the capsule at rest, the dots of the year labels, the glass bubble with the month. -->
+    <SolidColorBrush x:Key="PearlScrubberRestBrush" Color="#73A59FB8" />
+    <SolidColorBrush x:Key="PearlScrubberDotBrush" Color="#FF8E7FD6" />
+    <SolidColorBrush x:Key="PearlScrubberBubbleBrush" Color="#F7262333" />
+    <!-- The bands over the grid while the capsule is dragged: a light accent wash and a dashed accent line. -->
+    <SolidColorBrush x:Key="PearlScrubberZoneBrush" Color="#1AA391FF" />
+    <SolidColorBrush x:Key="PearlScrubberZoneLineBrush" Color="#66A391FF" />
+
+    <!-- The gallery's toolbar (T44, "floating capsule"): stuck, a glass capsule over the photos with a thin light line;
+         the day under it as a glass pill; the Filters row's chips and the count badge. -->
+    <SolidColorBrush x:Key="PearlGalleryCapsuleBrush" Color="#D916151F" />
+    <SolidColorBrush x:Key="PearlGalleryCapsuleBorderBrush" Color="#33E6DFFF" />
+    <SolidColorBrush x:Key="PearlCapsuleShadeBrush" Color="#26000000" />
+    <SolidColorBrush x:Key="PearlDayPillBrush" Color="#E016151F" />
+    <SolidColorBrush x:Key="PearlDayPillBorderBrush" Color="#2EE6DFFF" />
+    <SolidColorBrush x:Key="PearlSegmentChosenBrush" Color="#FF332F45" />
+    <SolidColorBrush x:Key="PearlSegmentChosenBorderBrush" Color="#33E6DFFF" />
+    <SolidColorBrush x:Key="PearlFilterChipBrush" Color="#FF242131" />
+    <SolidColorBrush x:Key="PearlFilterChipHoverBrush" Color="#FF2D2A3D" />
+    <SolidColorBrush x:Key="PearlFilterChipSelectedBrush" Color="#FF332B5C" />
+    <SolidColorBrush x:Key="PearlFilterChipSelectedTextBrush" Color="#FFC9BEFF" />
+    <!-- A bar pinned under a page (iPhone Import's import actions). -->
+    <SolidColorBrush x:Key="PearlActionBarBrush" Color="#EA16151F" />
+    <SolidColorBrush x:Key="PearlActionBarBorderBrush" Color="#4D9B8CE6" />
+
+    <!-- Photo tiles. The focus ring is keyboard focus (light ink, outside the tile). -->
+    <SolidColorBrush x:Key="PearlFocusRingBrush" Color="#FFE8E4F2" />
+    <!-- Selection (D18 "mat"): a selected tile's lilac mat around the photo (a deep lilac at night); the accent's hover
+         shade. -->
+    <SolidColorBrush x:Key="PearlSelectionMatBrush" Color="#FF2F2852" />
+    <SolidColorBrush x:Key="PearlAccentHoverBrush" Color="#FFB6A8FF" />
+    <!-- Photo list rows: the row's surface, under the mouse, and the stroke of an empty check circle on it. -->
+    <SolidColorBrush x:Key="PearlListRowBrush" Color="#CF1D1B28" />
+    <SolidColorBrush x:Key="PearlListRowHoverBrush" Color="#E4272435" />
+    <SolidColorBrush x:Key="PearlListCheckStrokeBrush" Color="#FF6E6982" />
+    <LinearGradientBrush x:Key="ActiveNavigationBrush" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#FF332C5E" Offset="0" />
+        <GradientStop Color="#FF2E2952" Offset="0.5" />
+        <GradientStop Color="#FF26304C" Offset="1" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="PearlSegmentActiveBrush" StartPoint="0,0.5" EndPoint="1,0.5">
+        <GradientStop Color="#FF362E62" Offset="0" />
+        <GradientStop Color="#FF332B58" Offset="0.55" />
+        <GradientStop Color="#FF3A2A4C" Offset="1" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="PrimaryActionBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#F8372E66" Offset="0" />
+        <GradientStop Color="#F42E2852" Offset="0.52" />
+        <GradientStop Color="#F83A2A48" Offset="1" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="StorageProgressBrush" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#FFA391FF" Offset="0" />
+        <GradientStop Color="#FF7FC9CC" Offset="1" />
+        <GradientStop Color="#FFD49AAE" Offset="1" />
+    </LinearGradientBrush>
+
+    <!-- T69: over an iPhone photo already in the library. Faded over the dark card a photo only got a little darker and
+         looked almost like a new one; a grey wash takes its contrast and colour down, as the white card does in Pearl Light. -->
+    <SolidColorBrush x:Key="PearlIPhoneInLibraryVeilBrush" Color="#4D8E8A9E" />
+
+    <LinearGradientBrush x:Key="PearlPlaceholderBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FF24222F" Offset="0" />
+        <GradientStop Color="#FF211F2C" Offset="0.45" />
+        <GradientStop Color="#FF1E222D" Offset="1" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="HeroAuroraBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#E61B1926" Offset="0" />
+        <GradientStop Color="#E01F1A33" Offset="0.34" />
+        <GradientStop Color="#DD18212A" Offset="0.68" />
+        <GradientStop Color="#E61E1923" Offset="1" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="HeroTitleAccentBrush" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#FF9DB8E8" Offset="0" />
+        <GradientStop Color="#FFB2A5FF" Offset="0.52" />
+        <GradientStop Color="#FFCDB0F5" Offset="1" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="PearlToolbarBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#E91D1B28" Offset="0" />
+        <GradientStop Color="#DD1C1A2A" Offset="0.58" />
+        <GradientStop Color="#D91A1E28" Offset="1" />
+    </LinearGradientBrush>
+
+    <RadialGradientBrush x:Key="AuroraBackgroundBrush" Center="0.62,0.12" GradientOrigin="0.28,0.05" RadiusX="0.92" RadiusY="0.78">
+        <GradientStop Color="#FF1E1A2E" Offset="0" />
+        <GradientStop Color="#FF181524" Offset="0.28" />
+        <GradientStop Color="#FF13161E" Offset="0.54" />
+        <GradientStop Color="#FF100F17" Offset="1" />
+    </RadialGradientBrush>
+
+    <!-- Shadows, the fixed colours of controls and pages, gradients. Shadows are black and a little stronger at night. -->
+    <DropShadowEffect x:Key="PearlPanelShadow"
+        BlurRadius="28"
+        ShadowDepth="8"
+        Direction="270"
+        Opacity="0.35"
+        Color="#000000" />
+    <DropShadowEffect x:Key="PearlTileShadow"
+        BlurRadius="12"
+        ShadowDepth="3"
+        Direction="270"
+        Opacity="0.35"
+        Color="#000000" />
+    <DropShadowEffect x:Key="PearlSoftShadow"
+        BlurRadius="18"
+        ShadowDepth="3"
+        Direction="270"
+        Opacity="0.3"
+        Color="#FF000000" />
+    <DropShadowEffect x:Key="PearlSelectionGlow"
+        BlurRadius="18"
+        ShadowDepth="0"
+        Opacity="0.5"
+        Color="#FF7B6AE0" />
+    <DropShadowEffect x:Key="PearlGlowShadow"
+        BlurRadius="16"
+        ShadowDepth="1"
+        Direction="270"
+        Opacity="0.3"
+        Color="#887B6AE0" />
+    <SolidColorBrush x:Key="PearlGlassPanelBrush" Color="#B81C1A27" />
+    <SolidColorBrush x:Key="PearlGlassPanelBorderBrush" Color="#2EE6DFFF" />
+    <SolidColorBrush x:Key="PearlButtonHoverBrush" Color="#FA2D2A3D" />
+    <SolidColorBrush x:Key="PearlButtonPressedBrush" Color="#F0352F4C" />
+    <SolidColorBrush x:Key="PearlButtonDisabledBrush" Color="#8A1D1B28" />
+    <SolidColorBrush x:Key="PearlButtonDisabledBorderBrush" Color="#1FE6DFFF" />
+    <SolidColorBrush x:Key="PearlPrimaryButtonBorderBrush" Color="#808E7FE0" />
+    <SolidColorBrush x:Key="PearlImportButtonBorderBrush" Color="#4D9B8CE6" />
+    <LinearGradientBrush x:Key="PearlImportButtonBackgroundBrush" StartPoint="0,0.5" EndPoint="1,0.5">
+            <GradientStop Color="#FF3A3068" Offset="0" />
+            <GradientStop Color="#FF2F2A50" Offset="0.45" />
+            <GradientStop Color="#FF352A48" Offset="1" />
+        </LinearGradientBrush>
+    <SolidColorBrush x:Key="PearlImportButtonSurfaceBrush" Color="#C43A3068" />
+    <SolidColorBrush x:Key="PearlImportButtonHoverBrush" Color="#FF3B3463" />
+    <SolidColorBrush x:Key="PearlImportButtonHoverBorderBrush" Color="#C09882E3" />
+    <SolidColorBrush x:Key="PearlImportButtonPressedBrush" Color="#F6433A72" />
+    <SolidColorBrush x:Key="PearlDangerButtonBorderBrush" Color="#70F27E8B" />
+    <SolidColorBrush x:Key="PearlTopbarIconButtonHoverBrush" Color="#1FFFFFFF" />
+    <SolidColorBrush x:Key="PearlTopbarIconButtonPressedBrush" Color="#2EFFFFFF" />
+    <SolidColorBrush x:Key="PearlTopbarIconButtonFocusedBrush" Color="#3AA391FF" />
+    <SolidColorBrush x:Key="PearlWindowButtonHoverBrush" Color="#1AFFFFFF" />
+    <SolidColorBrush x:Key="PearlWindowButtonPressedBrush" Color="#29FFFFFF" />
+    <SolidColorBrush x:Key="PearlWindowButtonFocusedBrush" Color="#35A391FF" />
+    <SolidColorBrush x:Key="PearlCloseWindowButtonHoverBrush" Color="#C0C93A4A" />
+    <SolidColorBrush x:Key="PearlCloseWindowButtonPressedBrush" Color="#E0B4303F" />
+    <SolidColorBrush x:Key="PearlCloseWindowButtonFocusedBrush" Color="#60C93A4A" />
+    <SolidColorBrush x:Key="PearlHeroActionButtonBrush" Color="#C8262333" />
+    <SolidColorBrush x:Key="PearlHeroActionButtonBorderBrush" Color="#38E6DFFF" />
+    <SolidColorBrush x:Key="PearlHeroActionButtonSurfaceBrush" Color="#A0262333" />
+    <SolidColorBrush x:Key="PearlHeroActionButtonHoverBorderBrush" Color="#909B8CE6" />
+    <SolidColorBrush x:Key="PearlHeroActionButtonHoverBrush" Color="#FA2F2B40" />
+    <SolidColorBrush x:Key="PearlHeroActionButtonPressedBrush" Color="#F3373250" />
+    <SolidColorBrush x:Key="PearlHeroActionButtonDisabledBrush" Color="#C81D1B28" />
+    <SolidColorBrush x:Key="PearlHeroActionButtonDisabledBorderBrush" Color="#1FE6DFFF" />
+    <SolidColorBrush x:Key="PearlLinkButtonHoverBrush" Color="#1FFFFFFF" />
+    <SolidColorBrush x:Key="PearlLinkButtonPressedBrush" Color="#2EFFFFFF" />
+    <SolidColorBrush x:Key="PearlActionTileButtonBrush" Color="#F4242131" />
+    <SolidColorBrush x:Key="PearlActionTileButtonBorderBrush" Color="#33E6DFFF" />
+    <SolidColorBrush x:Key="PearlActionTileButtonSurfaceBrush" Color="#D0242131" />
+    <SolidColorBrush x:Key="PearlActionTileButtonHoverBorderBrush" Color="#B99B8CE6" />
+    <SolidColorBrush x:Key="PearlActionTileButtonHoverBrush" Color="#FF2D2A3D" />
+    <SolidColorBrush x:Key="PearlActionTileButtonPressedBrush" Color="#FF352F4C" />
+    <SolidColorBrush x:Key="PearlDangerActionTileButtonTextBrush" Color="#FFF0737D" />
+    <SolidColorBrush x:Key="PearlLinkToggleTextBrush" Color="#FF93ADF7" />
+    <SolidColorBrush x:Key="PearlLinkToggleHoverTextBrush" Color="#FFB4C6FA" />
+    <SolidColorBrush x:Key="PearlGlassCircleButtonRootBrush" Color="#E6262333" />
+    <SolidColorBrush x:Key="PearlGlassCircleButtonRootBorderBrush" Color="#38E6DFFF" />
+    <SolidColorBrush x:Key="PearlGlassCircleButtonHoverBrush" Color="#FF332F45" />
+    <SolidColorBrush x:Key="PearlIconOnlyButtonHoverBrush" Color="#24FFFFFF" />
+    <SolidColorBrush x:Key="PearlOptionCheckBoxIndicatorBrush" Color="#FF1D1B28" />
+    <SolidColorBrush x:Key="PearlOptionCheckBoxIndicatorBorderBrush" Color="#FF5A556E" />
+    <SolidColorBrush x:Key="PearlOptionCheckBoxIndicatorCheckedBrush" Color="#FF8C7AF0" />
+    <SolidColorBrush x:Key="PearlOptionCheckBoxIndicatorCheckedBorderBrush" Color="#FF8C7AF0" />
+    <SolidColorBrush x:Key="PearlOptionCheckBoxIndicatorHoverBorderBrush" Color="#FF8C7AF0" />
+    <SolidColorBrush x:Key="PearlPillPrimaryButtonTextBrush" Color="#FFF6F3FB" />
+    <LinearGradientBrush x:Key="PearlPillPrimaryButtonBackgroundBrush" StartPoint="0,0.5" EndPoint="1,0.5">
+            <GradientStop Color="#FF3E3373" Offset="0" />
+            <GradientStop Color="#FF372F62" Offset="0.5" />
+            <GradientStop Color="#FF2F3A62" Offset="1" />
+        </LinearGradientBrush>
+    <SolidColorBrush x:Key="PearlPillPrimaryButtonSurfaceBrush" Color="#B03E3373" />
+    <SolidColorBrush x:Key="PearlPillPrimaryButtonRootBorderBrush" Color="#4D9B8CE6" />
+    <SolidColorBrush x:Key="PearlPillPrimaryButtonHoverBorderBrush" Color="#FF8E7FE0" />
+    <SolidColorBrush x:Key="PearlPillSecondaryButtonBrush" Color="#F4242131" />
+    <SolidColorBrush x:Key="PearlPillSecondaryButtonRootBorderBrush" Color="#33E6DFFF" />
+    <SolidColorBrush x:Key="PearlPillSecondaryButtonHoverBorderBrush" Color="#FF8E7FE0" />
+    <SolidColorBrush x:Key="PearlNavRadioTextBrush" Color="#FFE8E4F2" />
+    <SolidColorBrush x:Key="PearlNavRadioSelectedGlowBrush" Color="#40A391FF" />
+    <RadialGradientBrush x:Key="PearlNavRadioSheenBrush" Center="0.9,0.5" GradientOrigin="0.9,0.5" RadiusX="0.22" RadiusY="0.9">
+            <GradientStop Color="#14FFFFFF" Offset="0" />
+            <GradientStop Color="#00FFFFFF" Offset="1" />
+        </RadialGradientBrush>
+    <SolidColorBrush x:Key="PearlNavRadioHoverBrush" Color="#1AFFFFFF" />
+    <SolidColorBrush x:Key="PearlNavRadioHoverBorderBrush" Color="#1FE6DFFF" />
+    <SolidColorBrush x:Key="PearlNavRadioCheckedBorderBrush" Color="#38B8A6FF" />
+    <SolidColorBrush x:Key="PearlNavRadioDisabledTextBrush" Color="#FFA59FB8" />
+    <SolidColorBrush x:Key="PearlToolbarButtonBrush" Color="#C2262333" />
+    <SolidColorBrush x:Key="PearlToolbarButtonBorderBrush" Color="#33E6DFFF" />
+    <SolidColorBrush x:Key="PearlToolbarButtonHoverBrush" Color="#F82F2B40" />
+    <SolidColorBrush x:Key="PearlToolbarButtonHoverBorderBrush" Color="#808E7FE0" />
+    <SolidColorBrush x:Key="PearlToolbarButtonPressedBrush" Color="#EC373250" />
+    <SolidColorBrush x:Key="PearlToolbarToggleBrush" Color="#8C1D1B28" />
+    <SolidColorBrush x:Key="PearlToolbarToggleHoverBrush" Color="#D82D2A3D" />
+    <SolidColorBrush x:Key="PearlToolbarToggleCheckedBrush" Color="#DD332B5C" />
+    <SolidColorBrush x:Key="PearlToolbarToggleCheckedBorderBrush" Color="#788E7FE0" />
+    <SolidColorBrush x:Key="PearlSegmentRadioHoverBrush" Color="#1FFFFFFF" />
+    <SolidColorBrush x:Key="PearlSegmentRadioCheckedBrush" Color="#E8332F45" />
+    <SolidColorBrush x:Key="PearlSegmentRadioCheckedBorderBrush" Color="#788E7FE0" />
+    <SolidColorBrush x:Key="PearlFilterTextBoxBrush" Color="#D81D1B28" />
+    <SolidColorBrush x:Key="PearlFilterTextBoxHoverBorderBrush" Color="#665A556E" />
+    <SolidColorBrush x:Key="PearlFilterTextBoxFocusedBorderBrush" Color="#C08E7FE0" />
+    <SolidColorBrush x:Key="PearlFilterTextBoxFocusedBrush" Color="#F8211F2D" />
+    <SolidColorBrush x:Key="PearlComboToggleButtonHoverBrush" Color="#FA2D2A3D" />
+    <SolidColorBrush x:Key="PearlComboToggleButtonCheckedBorderBrush" Color="#888E7FE0" />
+    <SolidColorBrush x:Key="PearlScrollBarThumbBrush" Color="#704A4660" />
+    <SolidColorBrush x:Key="PearlScrollBarThumbHoverBrush" Color="#B88E7FE0" />
+    <SolidColorBrush x:Key="PearlScrollBarThumbDraggingBrush" Color="#D07FC2D6" />
+    <SolidColorBrush x:Key="PearlFilterCheckBoxBrush" Color="#CF1D1B28" />
+    <SolidColorBrush x:Key="PearlFilterCheckBoxIndicatorBrush" Color="#604A4660" />
+    <SolidColorBrush x:Key="PearlFilterCheckBoxIndicatorBorderBrush" Color="#AA6E6982" />
+    <SolidColorBrush x:Key="PearlFilterCheckBoxCheckedBrush" Color="#E8332B5C" />
+    <SolidColorBrush x:Key="PearlFilterCheckBoxCheckedBorderBrush" Color="#C08E7FE0" />
+    <SolidColorBrush x:Key="PearlFilterCheckBoxHoverBorderBrush" Color="#9C8FAFD6" />
+    <SolidColorBrush x:Key="PearlDataGridRowBrush" Color="#F81D1B28" />
+    <SolidColorBrush x:Key="PearlDataGridAlternatingRowBrush" Color="#F1211F2D" />
+    <SolidColorBrush x:Key="PearlDataGridHeaderBrush" Color="#EA262333" />
+    <SolidColorBrush x:Key="PearlSidebarBackgroundBrush" Color="#C014131C" />
+    <SolidColorBrush x:Key="PearlSidebarBorderBrush" Color="#29E6DFFF" />
+    <SolidColorBrush x:Key="PearlSidebarCountTextBrush" Color="#FFA59FB8" />
+    <SolidColorBrush x:Key="PearlSidebarLibraryCardBrush" Color="#D2211F2D" />
+    <SolidColorBrush x:Key="PearlSidebarLibraryCardBorderBrush" Color="#2EE6DFFF" />
+    <SolidColorBrush x:Key="PearlSidebarStorageTrackBrush" Color="#FF332F44" />
+    <SolidColorBrush x:Key="PearlSearchShadowBaseBrush" Color="#E81D1B28" />
+    <SolidColorBrush x:Key="PearlSearchBoxBrush" Color="#F1211F2D" />
+    <SolidColorBrush x:Key="PearlSearchPlaceholderTextBrush" Color="#FF9B95AE" />
+    <SolidColorBrush x:Key="PearlMenuBackgroundBrush" Color="#FA242131" />
+    <SolidColorBrush x:Key="PearlMenuItemHoverBrush" Color="#FF332D4E" />
+    <SolidColorBrush x:Key="PearlMenuSeparatorBrush" Color="#29E6DFFF" />
+    <SolidColorBrush x:Key="PearlHeroBackgroundBrush" Color="#F21D1B28" />
+    <SolidColorBrush x:Key="PearlHeroBorderBrush" Color="#33E6DFFF" />
+    <LinearGradientBrush x:Key="PearlHeroSheenBrush" StartPoint="0,0.5" EndPoint="1,0.5">
+            <GradientStop Color="#B4100F17" Offset="0" />
+            <GradientStop Color="#70100F17" Offset="0.48" />
+            <GradientStop Color="#40100F17" Offset="1" />
+        </LinearGradientBrush>
+    <SolidColorBrush x:Key="PearlHeroInnerBorderBrush" Color="#24FFFFFF" />
+    <SolidColorBrush x:Key="PearlHeroTitleTextBrush" Color="#FFF6F3FB" />
+    <SolidColorBrush x:Key="PearlHeroSubtitleTextBrush" Color="#FFC4BED4" />
+    <SolidColorBrush x:Key="PearlHeroPhotosIconBrush" Color="#FF2E2852" />
+    <SolidColorBrush x:Key="PearlHeroPhotosIconBorderBrush" Color="#805A4D9E" />
+    <SolidColorBrush x:Key="PearlHeroVideosIconBrush" Color="#FF1B3236" />
+    <SolidColorBrush x:Key="PearlHeroVideosIconBorderBrush" Color="#80357478" />
+    <SolidColorBrush x:Key="PearlHeroAlbumsIconBrush" Color="#FF3A1F2A" />
+    <SolidColorBrush x:Key="PearlHeroAlbumsIconBorderBrush" Color="#807A4256" />
+    <SolidColorBrush x:Key="PearlHeroStorageIconBrush" Color="#FF242A44" />
+    <SolidColorBrush x:Key="PearlHeroStorageIconBorderBrush" Color="#804A5590" />
+    <SolidColorBrush x:Key="PearlHeroStatNumberTextBrush" Color="#FFF6F3FB" />
+    <SolidColorBrush x:Key="PearlHeroPhoneArtStrokeBrush" Color="#FF9D8FEA" />
+    <LinearGradientBrush x:Key="PearlHeroPhoneArtFillBrush" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#FF4A3F86" Offset="0" />
+            <GradientStop Color="#FF3B3270" Offset="0.55" />
+            <GradientStop Color="#FF2E2860" Offset="1" />
+        </LinearGradientBrush>
+    <SolidColorBrush x:Key="PearlHeroFolderArtBackStrokeBrush" Color="#FF6F8FD0" />
+    <LinearGradientBrush x:Key="PearlHeroFolderArtBackBrush" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#FF5D7EC0" Offset="0" />
+            <GradientStop Color="#FF3F5C9E" Offset="1" />
+        </LinearGradientBrush>
+    <SolidColorBrush x:Key="PearlHeroFolderArtFrontStrokeBrush" Color="#FF9DB6EA" />
+    <LinearGradientBrush x:Key="PearlHeroFolderArtFrontBrush" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#FF8EAAE2" Offset="0" />
+            <GradientStop Color="#FF5875B5" Offset="1" />
+        </LinearGradientBrush>
+    <SolidColorBrush x:Key="PearlHeroLinkTextBrush" Color="#FF93ADF7" />
+    <SolidColorBrush x:Key="PearlDetailsPanelBrush" Color="#9919171F" />
+    <SolidColorBrush x:Key="PearlDetailsPreviewBrush" Color="#C8211F2D" />
+    <SolidColorBrush x:Key="PearlDetailsPreviewBorderBrush" Color="#2EE6DFFF" />
+    <SolidColorBrush x:Key="PearlDetailsPreviewVeilBrush" Color="#7A100F17" />
+    <SolidColorBrush x:Key="PearlDetailsPreviewIconBrush" Color="#74262333" />
+    <SolidColorBrush x:Key="PearlDetailsPreviewIconBorderBrush" Color="#708E7FE0" />
+    <SolidColorBrush x:Key="PearlDetailsCardBrush" Color="#8C211F2D" />
+    <SolidColorBrush x:Key="PearlDetailsCardBorderBrush" Color="#26E6DFFF" />
+    <SolidColorBrush x:Key="PearlDetailsTagBrush" Color="#C8292637" />
+    <SolidColorBrush x:Key="PearlDetailsTagBorderBrush" Color="#2EE6DFFF" />
+    <SolidColorBrush x:Key="PearlDetailsLocationLinkTextBrush" Color="#FF93ADF7" />
+    <SolidColorBrush x:Key="PearlTrashCardBrush" Color="#C8211F2D" />
+    <SolidColorBrush x:Key="PearlTrashCardBorderBrush" Color="#2EE6DFFF" />
+    <SolidColorBrush x:Key="PearlTrashCountIconBrush" Color="#FF2E2852" />
+    <SolidColorBrush x:Key="PearlTrashSpaceIconBrush" Color="#FF242C48" />
+    <SolidColorBrush x:Key="PearlTrashManualIconBrush" Color="#FF1B3236" />
+    <SolidColorBrush x:Key="PearlTrashReversibleIconBrush" Color="#FF3A1F2A" />
+    <SolidColorBrush x:Key="PearlTrashDeleteButtonBrush" Color="#FF35191F" />
+    <SolidColorBrush x:Key="PearlTrashDeleteButtonTextBrush" Color="#FFFF9AA6" />
+    <SolidColorBrush x:Key="PearlTrashListBrush" Color="#C8211F2D" />
+    <SolidColorBrush x:Key="PearlTrashListBorderBrush" Color="#2EE6DFFF" />
+    <SolidColorBrush x:Key="PearlTrashRowBorderBrush" Color="#1FE6DFFF" />
+    <SolidColorBrush x:Key="PearlTrashRowHoverBrush" Color="#1AFFFFFF" />
+    <SolidColorBrush x:Key="PearlTrashRowSelectedBrush" Color="#59413A80" />
+    <SolidColorBrush x:Key="PearlTrashRowBadgeBrush" Color="#FF2A2738" />
+    <SolidColorBrush x:Key="PearlTrashPanelBrush" Color="#C8211F2D" />
+    <SolidColorBrush x:Key="PearlTrashPanelBorderBrush" Color="#2EE6DFFF" />
+    <SolidColorBrush x:Key="PearlTrashPreviewShadowBaseBrush" Color="#C8211F2D" />
+    <SolidColorBrush x:Key="PearlTrashPreviewBadgeBrush" Color="#C8292637" />
+    <SolidColorBrush x:Key="PearlTrashPreviewBadgeBorderBrush" Color="#2EE6DFFF" />
+    <SolidColorBrush x:Key="PearlTrashRestoreNoteBrush" Color="#FF242036" />
+    <SolidColorBrush x:Key="PearlTrashRestoreNoteBorderBrush" Color="#FF3A3360" />
+    <SolidColorBrush x:Key="PearlTrashDeleteNoteBrush" Color="#FF2E1A21" />
+    <SolidColorBrush x:Key="PearlTrashDeleteNoteBorderBrush" Color="#FF5C2A35" />
+    <SolidColorBrush x:Key="PearlTrashDeleteNoteTextBrush" Color="#FFFF9AA6" />
+    <SolidColorBrush x:Key="PearlViewerTopBarBrush" Color="#C816151F" />
+    <SolidColorBrush x:Key="PearlViewerTopBarBorderBrush" Color="#29E6DFFF" />
+    <SolidColorBrush x:Key="PearlViewerZoomButtonBrush" Color="#FF242131" />
+    <SolidColorBrush x:Key="PearlViewerZoomButtonBorderBrush" Color="#33E6DFFF" />
+    <SolidColorBrush x:Key="PearlViewerZoomButtonHoverBrush" Color="#FF2D2A3D" />
+    <SolidColorBrush x:Key="PearlViewerZoomMenuBrush" Color="#FA242131" />
+    <SolidColorBrush x:Key="PearlViewerZoomMenuBorderBrush" Color="#33E6DFFF" />
+    <SolidColorBrush x:Key="PearlViewerToolSeparatorBrush" Color="#29E6DFFF" />
+    <SolidColorBrush x:Key="PearlViewerPhotoBackingBrush" Color="#FF0C0B11" />
+    <SolidColorBrush x:Key="PearlViewerCornerChipBrush" Color="#E9242131" />
+    <LinearGradientBrush x:Key="PearlViewerFilmstripCurrentRingBrush" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#FFB7A6F6" Offset="0" />
+            <GradientStop Color="#FF9FC4F4" Offset="1" />
+        </LinearGradientBrush>
+    <SolidColorBrush x:Key="PearlViewerInfoTabsBrush" Color="#FF242131" />
+    <SolidColorBrush x:Key="PearlDialogBackgroundBrush" Color="#F71B1926" />
+    <SolidColorBrush x:Key="PearlDialogBorderBrush" Color="#33E6DFFF" />
+    <SolidColorBrush x:Key="PearlAlbumPickerListBrush" Color="#6F15141E" />
+    <!-- Pearl's dialogs (T66): an opaque card a step lighter than the page, an edge that reads on the dark page, a deep
+         shadow, and the page dimmed behind them while one is open. -->
+    <SolidColorBrush x:Key="DialogSurfaceBrush" Color="#FF221F30" />
+    <SolidColorBrush x:Key="DialogBorderBrush" Color="#FF4A4463" />
+    <SolidColorBrush x:Key="DialogScrimBrush" Color="#A6050409" />
+    <DropShadowEffect x:Key="DialogShadow"
+        BlurRadius="22"
+        ShadowDepth="6"
+        Direction="270"
+        Opacity="0.75"
+        Color="#000000" />
+
+    <!-- The background picture: a dark haze with a faint lilac glow along Pearl's swirl (made from the light picture by
+         scripts/make-dark-background.ps1). -->
+    <BitmapImage x:Key="PearlBackgroundImage" UriSource="pack://application:,,,/PearlPhotos.Desktop;component/Assets/Backgrounds/background-dark.png" />
+
+    <!-- The video player (T54): its controls lie on a dark gradient over the video, so they are the same in both themes. -->
+    <SolidColorBrush x:Key="PearlVideoBackdropBrush" Color="#FF09080D" />
+    <LinearGradientBrush x:Key="PearlVideoControlsBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#00000000" Offset="0" />
+        <GradientStop Color="#A8000000" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="PearlVideoControlsTextBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="PearlVideoControlsMutedBrush" Color="#D9FFFFFF" />
+    <SolidColorBrush x:Key="PearlVideoControlHoverBrush" Color="#2EFFFFFF" />
+    <SolidColorBrush x:Key="PearlVideoTrackBrush" Color="#5CFFFFFF" />
+    <SolidColorBrush x:Key="PearlVideoBigPlayBrush" Color="#E6FFFFFF" />
+    <SolidColorBrush x:Key="PearlVideoBigPlayHoverBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="PearlVideoBigPlayGlyphBrush" Color="#FF17233F" />
+    <SolidColorBrush x:Key="PearlVideoMessageBrush" Color="#E014111F" />
+
+    <!-- The quick viewer (T57b, D21): the photo on the theme's own background; the panel, arrows and thumbnails over it. -->
+    <SolidColorBrush x:Key="PearlQuickViewBackgroundBrush" Color="#FF0E0D13" />
+    <!-- Strong where the panel's text is (to 70 % of its height): the name and "6 of 6" read on a bright sky (T63, AA). -->
+    <!-- T65: as dense as before behind the words (to 0.65), then fading out gently: no hard lower edge. -->
+    <LinearGradientBrush x:Key="PearlQuickViewBarBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#BF000000" Offset="0" />
+        <GradientStop Color="#A6000000" Offset="0.65" />
+        <GradientStop Color="#7A000000" Offset="0.75" />
+        <GradientStop Color="#40000000" Offset="0.85" />
+        <GradientStop Color="#14000000" Offset="0.93" />
+        <GradientStop Color="#00000000" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="PearlQuickViewStripBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#00000000" Offset="0" />
+        <GradientStop Color="#80000000" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="PearlQuickViewTextBrush" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="PearlQuickViewMutedTextBrush" Color="#CCFFFFFF" />
+    <SolidColorBrush x:Key="PearlQuickViewButtonBrush" Color="#24FFFFFF" />
+    <SolidColorBrush x:Key="PearlQuickViewButtonHoverBrush" Color="#3DFFFFFF" />
+    <SolidColorBrush x:Key="PearlQuickViewArrowBrush" Color="#B3242131" />
+    <SolidColorBrush x:Key="PearlQuickViewThumbnailBrush" Color="#FF2E2B3F" />
+    <SolidColorBrush x:Key="PearlQuickViewZoomLabelBrush" Color="#8C000000" />
+
+    <!-- T180: the bar at the bottom of Duplicates while groups are ticked (dark on light, light on dark), and the ticks. -->
+    <SolidColorBrush x:Key="PearlBulkBarBrush" Color="#FFECE9F5" />
+    <SolidColorBrush x:Key="PearlBulkBarTextBrush" Color="#FF17141F" />
+    <SolidColorBrush x:Key="PearlBulkBarMutedTextBrush" Color="#B317141F" />
+    <SolidColorBrush x:Key="PearlBulkBarGhostBorderBrush" Color="#55000000" />
+    <SolidColorBrush x:Key="PearlBulkBarGhostHoverBrush" Color="#1A000000" />
+    <SolidColorBrush x:Key="PearlBulkTickBorderBrush" Color="#FF8A84A0" />
+    <SolidColorBrush x:Key="PearlBulkTickMarkBrush" Color="#FF17141F" />
+</ResourceDictionary>

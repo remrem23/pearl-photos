@@ -1,0 +1,222 @@
+# English in src/PearlPhotos.Desktop that no person reads (T131). One line: file | phrase.
+# Kinds: lock and operation names (write gates), the iPhone helper's support details, status lines the window
+# never shows (StatusMessage, ImportSummary, IPhoneScan*/IPhoneDetection* fields), Library health's support counters,
+# state values compared in code (Healthy, Needs attention), brand names (Pearl Photos, Live Photo), a Win32 window
+# class name, Windows error words matched in code. A new line here needs that reason; words a person sees go to
+# Strings.resx and Strings.ru.resx instead.
+# T137: the reasons a session closes and the clues of how the previous one ended: lines of the work log only.
+# T100: the DVD player's failure words go only into the viewer's diagnostic event; the screen says IsVideoFailed's own text.
+# T119: the update check's own lines of the work log (and the reason a session closes for an update).
+App.xaml.cs | a new version is being installed
+App.xaml.cs | an installer or update asks Pearl to close (Restart Manager)
+App.xaml.cs | Exit in the tray
+App.xaml.cs | the person signs out
+App.xaml.cs | the window was closed
+App.xaml.cs | Windows shuts down or restarts
+Controls/EngineVideoView.cs | Media Foundation is not available.
+Controls/EngineVideoView.cs | The video could not be played.
+MainWindow.xaml | Text=Pearl Photos
+QuickViewWindow.xaml | AutomationProperties.Name=Live Photo
+Services/DesktopLibraryCoordinator.cs | Automatic catalog backup
+Services/DesktopLibraryCoordinator.cs | Catalog recovery
+Services/DesktopLibraryCoordinator.cs | Catalog restore
+Services/DesktopLibraryCoordinator.cs | Checking for duplicates
+Services/DesktopLibraryCoordinator.cs | Finding similar photos
+Services/DesktopLibraryCoordinator.cs | Finding people
+Services/DesktopLibraryCoordinator.cs | Desktop add asset to album
+Services/DesktopLibraryCoordinator.cs | Desktop add assets to album
+Services/DesktopLibraryCoordinator.cs | Desktop add library folder
+Services/DesktopLibraryCoordinator.cs | Desktop album creation
+Services/DesktopLibraryCoordinator.cs | Desktop album delete
+Services/DesktopLibraryCoordinator.cs | Desktop album rename
+Services/DesktopLibraryCoordinator.cs | Desktop choose iPhone import folder
+Services/DesktopLibraryCoordinator.cs | Desktop clear iPhone selection
+Services/DesktopLibraryCoordinator.cs | Desktop database backup
+Services/DesktopLibraryCoordinator.cs | Desktop favorite update
+Services/DesktopLibraryCoordinator.cs | Desktop folder import
+Services/DesktopLibraryCoordinator.cs | Desktop iPhone batch item selection
+Services/DesktopLibraryCoordinator.cs | Desktop iPhone bulk selection
+Services/DesktopLibraryCoordinator.cs | Desktop iPhone import
+Services/DesktopLibraryCoordinator.cs | Desktop iPhone item selection
+Services/DesktopLibraryCoordinator.cs | Desktop manifest export
+Services/DesktopLibraryCoordinator.cs | Desktop move to trash
+Services/DesktopLibraryCoordinator.cs | Desktop permanent delete
+Services/DesktopLibraryCoordinator.cs | Desktop remove assets from album
+Services/DesktopLibraryCoordinator.cs | Desktop remove library folder
+Services/DesktopLibraryCoordinator.cs | Desktop restore from trash
+Services/DesktopLibraryCoordinator.cs | Desktop retry failed jobs
+Services/DesktopLibraryCoordinator.cs | Desktop set default import folder
+Services/DesktopLibraryCoordinator.cs | Duplicate check
+Services/DesktopLibraryCoordinator.cs | Favorite state changed for asset {assetId}: {isFavorite}.
+Services/DesktopLibraryCoordinator.cs | Folder import
+Services/DesktopLibraryCoordinator.cs | iPhone detection failed: {ex.Message}
+Services/DesktopLibraryCoordinator.cs | iPhone helper import item failed.
+Services/DesktopLibraryCoordinator.cs | iPhone import
+Services/DesktopLibraryCoordinator.cs | iPhone media scan failed: {ex.Message}
+Services/DesktopLibraryCoordinator.cs | iPhone WPD diagnostics requested from Desktop Import page.
+Services/DesktopLibraryCoordinator.cs | Library folder indexing
+Services/DesktopLibraryCoordinator.cs | Library health repair
+Services/DesktopLibraryCoordinator.cs | Library health result
+Services/DesktopLibraryCoordinator.cs | Live Photo linking
+Services/DesktopLibraryCoordinator.cs | Live Photo pairing
+Services/DesktopLibraryCoordinator.cs | Photo backups
+Services/DesktopLibraryCoordinator.cs | Reading photo details
+Services/DesktopLibraryCoordinator.cs | Refresh asset metadata
+Services/DesktopLibraryCoordinator.cs | Remove missing items
+Services/DesktopLibraryCoordinator.cs | Remove records of removed folders
+Services/DesktopLibraryCoordinator.cs | Similar photos
+Services/DesktopLibraryCoordinator.cs | Restore requested by the user.
+Services/DesktopLibraryCoordinator.cs | Retryable failed jobs requeued from Desktop: {retried}.
+Services/DesktopLibraryCoordinator.cs | Startup recovery
+Services/DesktopLibraryCoordinator.cs | The library was busy: {ex.Message}
+Services/DesktopLibraryCoordinator.cs | {kind} finished in {clock.Elapsed.TotalSeconds:0.0} s: {phone.TotalItems} items, {phone.ImportedCount} imported, {phone.SkippedDuplicates} duplicates skipped, {phone.FailedCount} failed, {phone.InaccessibleCount} not readable, {phone.UnsupportedCount} unsupported.
+Services/IPhoneWpdHelperProcessService.cs | No iPhone helper.
+Services/IPhoneWpdHelperProcessService.cs | Nothing came from the iPhone for {importStallTimeout.TotalMinutes:0} min; the import helper was ended after {last?.Processed ?? 0} of {last?.Total ?? selectedItemIds.Count} item(s).
+Services/IPhoneWpdHelperProcessService.cs | The iPhone helper returned an invalid thumbnail result.
+Services/IPhoneWpdHelperProcessService.cs | The iPhone helper returned no thumbnail result.
+Services/IPhoneWpdHelperProcessService.cs | The iPhone helper took too long to read thumbnails and was ended.
+Services/LibraryFolderMonitor.cs | removed from the catalog
+Services/LibraryFolderMonitor.cs | was not found
+Services/PreviousSessionClues.cs | The previous session left no line in this library's work log.
+Services/PreviousSessionClues.cs | The previous session's last line in the work log: {lastLine}
+Services/PreviousSessionClues.cs | Windows recorded about Pearl since the previous session started:
+Services/PreviousSessionClues.cs | Windows recorded no crash or hang of Pearl since {previous.StartedAtUtc.ToLocalTime():yyyy-MM-dd HH:mm:ss}: it was ended without one (Task Manager, sign-out or shutdown that did not wait, a power cut).
+Services/Updates/UpdateChecker.cs | GitHub answered {(int)response.StatusCode} {response.ReasonPhrase}
+Services/Updates/UpdateChecker.cs | GitHub did not answer in {Timeout.TotalSeconds:0} s
+Services/Updates/UpdateChecker.cs | the latest release's tag \"{tag}\" is not a version
+Services/Updates/UpdateChecker.cs | this Pearl's version \"{currentVersion}\" is not a version
+Services/Updates/UpdateInstaller.cs | SHA-256 {actual}, the release says {expected}
+Services/Updates/UpdateInstaller.cs | the release has no installer
+Services/Updates/UpdateInstaller.cs | the release has no SHA-256 for its installer
+Services/Updates/UpdateInstaller.cs | the release's SHA-256 file holds no SHA-256
+Services/WindowsTrayIcon.cs | Pearl Photos tray
+ViewerWindow.xaml | AutomationProperties.Name=Live Photo
+ViewerWindow.xaml.cs | Image decode failed.
+ViewerWindow.xaml.cs | Media playback failed.
+ViewModels/AssetDetailsPanelViewModel.cs | Not favorite
+ViewModels/AssetDetailsPanelViewModel.cs | Paired motion available
+ViewModels/AssetDetailsPanelViewModel.cs | Paired motion unavailable
+ViewModels/AssetDetailsPanelViewModel.cs | Paired still photo available
+ViewModels/AssetDetailsPanelViewModel.cs | The still image and motion clip are preserved together.
+ViewModels/AssetDetailsPanelViewModel.cs | This motion clip is preserved with its paired still photo.
+ViewModels/BackupPlaceViewModel.cs | did not match
+ViewModels/DuplicateGroupViewModel.cs | Live Photo.
+ViewModels/IPhoneDeviceRowViewModel.cs | Unknown model
+ViewModels/LibraryShellViewModel.cs | Added {DescribeItems(selectedAssets.Count)} to favorites.
+ViewModels/LibraryShellViewModel.cs | All photos grid ready.
+ViewModels/LibraryShellViewModel.cs | Backend: isolated WPD helper timed out; Desktop recovered without blocking.
+ViewModels/LibraryShellViewModel.cs | Backend: WPD did not expose an iPhone media device.
+ViewModels/LibraryShellViewModel.cs | Backend: WPD direct scan first; Shell fallback only if WPD is unavailable.
+ViewModels/LibraryShellViewModel.cs | Backend: WPD sees {first.DisplayName}, but no readable media objects were exposed.
+ViewModels/LibraryShellViewModel.cs | Backend: {result.BackendName}; status {result.ScanStatus}; media not accessible - {result.Warnings[0].Code}.
+ViewModels/LibraryShellViewModel.cs | Catalog loaded: {CatalogLoadedCount} assets visible.
+ViewModels/LibraryShellViewModel.cs | Catalog page loaded: {CatalogLoadedCount} assets visible.
+ViewModels/LibraryShellViewModel.cs | Choose a folder to see its supported photos and videos before import.
+ViewModels/LibraryShellViewModel.cs | Compact photo grid selected.
+ViewModels/LibraryShellViewModel.cs | Connect and refresh an iPhone before scanning. No files are copied during scan.
+ViewModels/LibraryShellViewModel.cs | Desktop onboarding completed for a local library.
+ViewModels/LibraryShellViewModel.cs | Detected {result.DeviceCount} iPhone device(s).
+ViewModels/LibraryShellViewModel.cs | Exact duplicates: nothing is removed unless you choose it.
+ViewModels/LibraryShellViewModel.cs | Favorites filter ready.
+ViewModels/LibraryShellViewModel.cs | Folder import is ready. Exact duplicate policy is user-controlled.
+ViewModels/LibraryShellViewModel.cs | Folder preview found no supported photo or video files.
+ViewModels/LibraryShellViewModel.cs | Folder preview ready: {preview.ImportableCount} supported file(s).
+ViewModels/LibraryShellViewModel.cs | Fresh iPhone scan started. Keep the iPhone unlocked; large DCIM libraries can take a few minutes.
+ViewModels/LibraryShellViewModel.cs | Import history: every copy into this library.
+ViewModels/LibraryShellViewModel.cs | iPhone media scan failed: Library is busy or upgrading. Close the other Pearl Photos process or use Retry in a moment. {ex.Message}
+ViewModels/LibraryShellViewModel.cs | iPhone media scan failed: {ex.Message}
+ViewModels/LibraryShellViewModel.cs | iPhone page
+ViewModels/LibraryShellViewModel.cs | iPhone scan cancellation requested.
+ViewModels/LibraryShellViewModel.cs | iPhone scan cancelled.
+ViewModels/LibraryShellViewModel.cs | iPhone scan helper timed out after {seconds} seconds.
+ViewModels/LibraryShellViewModel.cs | iPhone scan through isolated WPD helper
+ViewModels/LibraryShellViewModel.cs | iPhone USB import can detect, scan, and import supported media locally.
+ViewModels/LibraryShellViewModel.cs | Large photo grid selected.
+ViewModels/LibraryShellViewModel.cs | Library dashboard ready.
+ViewModels/LibraryShellViewModel.cs | Library Health: checks never change your photos.
+ViewModels/LibraryShellViewModel.cs | Local albums ready.
+ViewModels/LibraryShellViewModel.cs | Local library path saved in app settings.
+ViewModels/LibraryShellViewModel.cs | Looking at your iPhone… 0:00
+ViewModels/LibraryShellViewModel.cs | Looking at your iPhone… Found {iphoneScanFound:N0} · {elapsed}
+ViewModels/LibraryShellViewModel.cs | Looking at your iPhone… {elapsed}
+ViewModels/LibraryShellViewModel.cs | Marked favorite: {asset.OriginalFilename}
+ViewModels/LibraryShellViewModel.cs | No folder import has run in this desktop session.
+ViewModels/LibraryShellViewModel.cs | No importable iPhone media candidates were planned. No files were copied. Unlock the iPhone and tap Trust This Computer if Windows did not expose DCIM media.
+ViewModels/LibraryShellViewModel.cs | No iPhone detected
+ViewModels/LibraryShellViewModel.cs | No iPhone detection has run in this desktop session.
+ViewModels/LibraryShellViewModel.cs | No iPhone import has run in this desktop session.
+ViewModels/LibraryShellViewModel.cs | No read-only iPhone media scan has run in this desktop session.
+ViewModels/LibraryShellViewModel.cs | Not checked.
+ViewModels/LibraryShellViewModel.cs | Not set.
+ViewModels/LibraryShellViewModel.cs | Open or create a local library.
+ViewModels/LibraryShellViewModel.cs | Photo list selected.
+ViewModels/LibraryShellViewModel.cs | Privacy defaults applied: local-first, cloud off, telemetry upload off, OCR/faces/semantic off.
+ViewModels/LibraryShellViewModel.cs | Provenance unavailable (legacy scan).
+ViewModels/LibraryShellViewModel.cs | Read-only iPhone scan found {result.TotalFound} item(s). No files were copied.
+ViewModels/LibraryShellViewModel.cs | Reading your iPhone… {reading.FoldersRead:N0} of {reading.FoldersTotal:N0} {IPhoneFolderUnit(reading.FoldersTotal)}
+ViewModels/LibraryShellViewModel.cs | Recently added photos are sorted by import date.
+ViewModels/LibraryShellViewModel.cs | Removed favorite: {asset.OriginalFilename}
+ViewModels/LibraryShellViewModel.cs | Removed {DescribeItems(selectedAssets.Count)} from favorites.
+ViewModels/LibraryShellViewModel.cs | Scan cancelled after {FormatElapsed(DateTimeOffset.UtcNow - scanStartedAt)}.
+ViewModels/LibraryShellViewModel.cs | Scan cancelled. No files were copied by the read-only scan.
+ViewModels/LibraryShellViewModel.cs | Scan failed after {FormatElapsed(DateTimeOffset.UtcNow - scanStartedAt)}.
+ViewModels/LibraryShellViewModel.cs | Scan finished in {FormatElapsed(DateTimeOffset.UtcNow - scanStartedAt)}.
+ViewModels/LibraryShellViewModel.cs | Scan timed out after {FormatElapsed(DateTimeOffset.UtcNow - scanStartedAt)}.
+ViewModels/LibraryShellViewModel.cs | Scan timed out. No files were copied by the isolated read-only scan.
+ViewModels/LibraryShellViewModel.cs | Scanning iPhone read-only... elapsed {FormatElapsed(DateTimeOffset.UtcNow - startedAtUtc)}. Large libraries can take several minutes.
+ViewModels/LibraryShellViewModel.cs | Settings are saved on this computer as you change them.
+ViewModels/LibraryShellViewModel.cs | Starting read-only scan. No files are being copied.
+ViewModels/LibraryShellViewModel.cs | Trash is local, reversible, and never auto-emptied.
+ViewModels/LibraryShellViewModel.cs | WPD diagnostics checked {result.Devices.Count} iPhone device(s).
+ViewModels/LibraryShellViewModel.cs | WPD diagnostics could not enumerate iPhone devices.
+ViewModels/LibraryShellViewModel.cs | WPD diagnostics found no iPhone media device exposed by Windows.
+ViewModels/LibraryShellViewModel.cs | {first.DisplayName}: objects {first.ObjectCount}, root children {first.RootChildCount}, DCIM objects {first.DcimObjectCount}, media {first.MediaObjectCount}. Device hash {first.StableHashShort}.{warning}
+ViewModels/LibraryShellViewModel.cs | }; limit {(result.TraversalLimit is null ?
+ViewModels/LibraryShellViewModel.FolderImport.cs | disk is full
+ViewModels/LibraryShellViewModel.FolderImport.cs | Folder copy stopped: {result.ImportedCount} copied, {result.NotStartedCount} not copied.
+ViewModels/LibraryShellViewModel.FolderImport.cs | Folder import completed: {result.SessionId}
+ViewModels/LibraryShellViewModel.FolderImport.cs | Imported {result.ImportedCount}, imported duplicate copies {result.ImportedDuplicatesCount}, skipped duplicates {result.SkippedDuplicates}, failed {result.FailedCount}. Exact duplicates were allowed for this run.
+ViewModels/LibraryShellViewModel.FolderImport.cs | Imported {result.ImportedCount}, skipped duplicates {result.SkippedDuplicates}, failed {result.FailedCount}. Exact duplicate check uses staged SHA-256.
+ViewModels/LibraryShellViewModel.FolderImport.cs | not enough space
+ViewModels/LibraryShellViewModel.Health.cs | Needs attention
+ViewModels/LibraryShellViewModel.Health.cs | Not checked
+ViewModels/LibraryShellViewModel.IPhoneHints.cs | waiting for an iPhone
+ViewModels/LibraryShellViewModel.IPhoneImport.cs | Imported {result.ImportedCount}, imported duplicate copies {result.ImportedDuplicatesCount}, failed {result.FailedCount}. Exact duplicates were allowed for this run.
+ViewModels/LibraryShellViewModel.IPhoneImport.cs | Imported {result.ImportedCount}, skipped duplicates {result.SkippedDuplicates}, failed {result.FailedCount}. Exact duplicate check used staged SHA-256.
+ViewModels/LibraryShellViewModel.IPhoneImport.cs | iPhone import completed: imported {result.ImportedCount}, skipped duplicates {result.SkippedDuplicates}, failed {result.FailedCount}.
+ViewModels/LibraryShellViewModel.IPhoneImport.cs | iPhone import stopped: imported {result.ImportedCount}, not started {result.NotStartedCount}.
+ViewModels/LibraryShellViewModel.IPhoneImport.cs | iPhone import through isolated WPD helper
+ViewModels/LibraryShellViewModel.IPhoneImport.cs | No new/unknown iPhone media to import.
+ViewModels/LibraryShellViewModel.IPhoneImport.cs | No selected iPhone media was imported.
+ViewModels/LibraryShellViewModel.LibraryServices.cs | Background metadata jobs
+ViewModels/LibraryShellViewModel.LibraryServices.cs | Indexed {result.PresentAssets:N0} items in place from {folder.RootPath}. No files were copied.
+ViewModels/LibraryShellViewModel.LibraryServices.cs | Preview regenerated: {tile.OriginalFilename}.
+ViewModels/LibraryShellViewModel.LibraryServices.cs | Preview still unavailable for {tile.OriginalFilename}.
+ViewModels/LibraryShellViewModel.LibrarySwitch.cs | New library created in {target}. Add a folder to start.
+ViewModels/LibraryShellViewModel.LibrarySwitch.cs | Opened library: {target}.
+ViewModels/LibraryShellViewModel.Performance.cs | Background: {BackgroundWorkDescription()}; stepped aside for input {InteractionGovernor.Deferrals:N0} times
+ViewModels/LibraryShellViewModel.Performance.cs | Database: measuring…
+ViewModels/LibraryShellViewModel.Performance.cs | Database: {delta.DbConnectionsOpened / seconds:0.#} connections/s, {delta.CatalogQueries / seconds:0.#} catalog queries/s, last catalog query {PerformanceCounters.LastCatalogQueryMs:0} ms
+ViewModels/LibraryShellViewModel.Performance.cs | idle or running at background priority
+ViewModels/LibraryShellViewModel.Performance.cs | Photo grid: {CatalogLoadedCount:N0} items loaded (from #{CatalogPageOffset + 1:N0}) of {PhotoTimelineTotalCount:N0}; {PhotoGridRows.Count:N0} rows, {grid.RealizedTiles:N0} tiles realized ({grid.TilesInViewport:N0} on screen); {grid.LoadedImages:N0} images; {grid.VisualElements:N0} visual elements
+ViewModels/LibraryShellViewModel.Performance.cs | This page: {framesPerSecond:0} frames/s, input latency {inputLatencyMs:0} ms
+ViewModels/LibraryShellViewModel.Performance.cs | Thumbnail memory cache: {ThumbnailMemoryCacheDescription()}
+ViewModels/LibraryShellViewModel.Performance.cs | Thumbnail queue: {thumbnails.Queued:N0} queued ({thumbnails.QueuedVisible:N0} visible, {thumbnails.QueuedBacklog:N0} backlog), {thumbnails.Processing} in progress; generated {thumbnails.Generated:N0}, failed {thumbnails.Failed:N0}
+ViewModels/LibraryShellViewModel.Performance.cs | Thumbnail service: not running
+ViewModels/LibraryShellViewModel.Performance.cs | UI updates: measuring…
+ViewModels/LibraryShellViewModel.Performance.cs | Viewer: last photo shown in {PerformanceCounters.LastViewerImageMs:0} ms ({PerformanceCounters.ViewerImagesShown:N0} shown)
+ViewModels/LibraryShellViewModel.Performance.cs | Viewer: not opened yet
+ViewModels/ViewerViewModel.cs | Live Photo is displayed as one logical item. Motion resource is preserved.
+ViewModels/ViewerViewModel.cs | Live Photo motion unavailable for asset {shown.AssetId}.
+ViewModels/ViewerViewModel.cs | Loading viewer...
+ViewModels/ViewerViewModel.cs | Original file is missing. The library record and thumbnails were not modified.
+ViewModels/ViewerViewModel.cs | Original preview may not be available on this system. Showing thumbnail fallback when needed.
+ViewModels/ViewerViewModel.cs | Read-only viewer. Originals are never modified.
+ViewModels/ViewerViewModel.cs | The image could not be decoded.
+ViewModels/ViewerViewModel.cs | This file is preserved but not supported by the basic viewer.
+ViewModels/ViewerViewModel.cs | Video playback uses built-in Windows media support only.
+ViewModels/ViewerViewModel.cs | Viewer decode failed for asset {Asset?.AssetId ??
+ViewModels/ViewerViewModel.cs | Viewer opened {shown.ViewerMode} asset {shown.AssetId}.
+ViewModels/ViewerViewModel.cs | Viewer original missing for asset {shown.AssetId}.
+ViewModels/ViewerViewModel.cs | Viewer unsupported format for asset {shown.AssetId}: {shown.UnsupportedReason}
+ViewModels/ViewerViewModel.cs | Viewer video playback failed for asset {Asset?.AssetId ??
